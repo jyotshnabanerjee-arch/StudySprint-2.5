@@ -22,7 +22,7 @@ function defaults(){return{v:1,settings:{name:'',goal:60,sound:true,calm:false,o
  streak:{count:0,last:'',best:0,freezes:0},totals:{min:0,cards:0,quests:0,teach:0,notes:0,sessions:0},
  best:{session:0,day:0,cardsDay:0,xpDay:0},log:{},sessions:[],timer:{state:'idle',start:0,acc:0,target:25,subject:'General'},
  notes:[],cards:[],teach:[],gaps:[],quests:{date:'',list:[]},events:[],ach:{},owned:{},equip:{theme:'default',skin:'🦊'},
- boost:0,mystery:{date:''},undo:null}}
+ boost:0,mystery:{date:''},undo:null,breakWorlds:['beach'],breakDecor:[],breakActive:'beach',levelClaims:[]}}
 let S=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o.sparks==null || (Number(o.sparks)===0 && Number(o.coins)>0))o.sparks=Math.max(0,Number(o.coins)||0);const state=deepMerge(defaults(),o);state.sparks=Math.max(0,Number(state.sparks)||0);return state}}catch(e){console.error(e)}return defaults()}
 function deepMerge(base,o){for(const k in o){if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))deepMerge(base[k],o[k]);else base[k]=o[k]}return base}
@@ -41,9 +41,11 @@ const empty=(m)=>`<div class="empty">${m}</div>`;
 /* ---------- Gamification ---------- */
 const xpFor=l=>60*(l-1)**2;
 const lvl=xp=>Math.floor(Math.sqrt(xp/60))+1;
+const LEVEL_REWARDS=[{level:2,sparks:40,decor:'shells',icon:'🐚',name:'Shell Garland'},{level:3,sparks:60,decor:'aurora',icon:'🌌',name:'Aurora Lights'},{level:5,sparks:100,decor:'campfire',icon:'🔥',name:'Mountain Campfire'},{level:7,sparks:150,decor:'clouds',icon:'☁️',name:'Cloud Cushions'},{level:10,sparks:250,decor:'coral',icon:'🪸',name:'Coral Garden'}];
+function grantLevelRewards(){const current=lvl(S.xp);S.levelClaims=S.levelClaims||[];S.breakDecor=S.breakDecor||[];LEVEL_REWARDS.filter(r=>r.level<=current&&!S.levelClaims.includes(r.level)).forEach(r=>{S.levelClaims.push(r.level);S.sparks+=r.sparks;S.breakDecor.push(r.decor);toast(`🎁 Level ${r.level} reward: +${r.sparks} Sparks · ${r.name}`,'ok')})}
 function addXP(n,c=0){
  if(S.boost>Date.now())n*=2;
- const before=lvl(S.xp);S.xp+=n;S.sparks+=c;const L=dayLog();L.xp+=n;S.best.xpDay=Math.max(S.best.xpDay,L.xp);
+ const before=lvl(S.xp);S.xp+=n;S.sparks+=c;grantLevelRewards();const L=dayLog();L.xp+=n;S.best.xpDay=Math.max(S.best.xpDay,L.xp);
  toast(`+${n} XP${c?` · +${c} ✦`:''}`,'ok');
  if(lvl(S.xp)>before){toast(`🎉 Level up! You are now level ${lvl(S.xp)}`,'ok');beep(880)}
  checkAch();save();
@@ -166,7 +168,7 @@ function onboarding(){
 }
 
 /* ---------- Views ---------- */
-const VIEWS=[['dashboard','⌂','Home'],['planner','▦','Planner'],['studyhub','✦','Study'],['challengehub','⚑','Challenges'],['achievements','★','Achievements']];
+const VIEWS=[['dashboard','⌂','Home'],['planner','▦','Planner'],['studyhub','✦','Study'],['challengehub','⚑','Challenges'],['achievements','★','Achievements'],['breaks','🏝','Breaks'],['rewards','✦','Shop']];
 const VIEW={};
 const head=(t,sub,right='')=>`<div class="head"><div><h1>${t}</h1><p class="mute">${sub}</p></div>${right}</div>`;
 VIEW.manual=function(){
@@ -273,7 +275,7 @@ VIEW.planner=()=>{
  <section class="card s6"><h2>All events</h2><div class="stack">${[...S.events].sort(cmpEv).map(evRow).join('')||empty('No events yet.')}</div></section></div>`;
 };
 
-const SHOP=[['freeze','🧊','Streak Freeze','Saves your streak if you miss one day',60,'item'],['boost','⚡','2× XP (1 hour)','Double XP for 60 minutes',40,'item'],['th_sunset','🌅','Sunset theme','Pink-orange accents',120,'theme','sunset'],['th_ocean','🌊','Ocean theme','Cyan-violet accents',120,'theme','ocean'],['sk_cat','🐱','Cat companion','Swap your companion',80,'skin','🐱'],['sk_robot','🤖','Robo companion','Swap your companion',150,'skin','🤖'],['sk_dragon','🐲','Dragon companion','Swap your companion',300,'skin','🐲']];
+const SHOP=[['freeze','🧊','Streak Freeze','Saves your streak if you miss one day',60,'item'],['boost','⚡','2× XP (1 hour)','Double XP for 60 minutes',40,'item'],['th_sunset','🌅','Sunset theme','Pink-orange accents',120,'theme','sunset'],['th_ocean','🌊','Ocean theme','Cyan-violet accents',120,'theme','ocean'],['sk_cat','🐱','Cat companion','Swap your companion',80,'skin','🐱'],['sk_robot','🤖','Robo companion','Swap your companion',150,'skin','🤖'],['sk_dragon','🐲','Dragon companion','Swap your companion',300,'skin','🐲'],['world_mountain','🏔️','Mountain escape','Unlock a quiet mountain retreat',160,'world','mountain'],['world_underwater','🫧','Underwater escape','Explore a glowing ocean world',200,'world','underwater'],['world_sky','☁️','Sky escape','Unlock a floating cloud getaway',240,'world','sky']];
 VIEW.rewards=()=>`${head('Rewards','Spend Sparks earned from real study.',`<span class="pill">✦ ${S.sparks} Sparks</span>`)}<h2>Shop</h2><div class="shop">${SHOP.map(([id,ic,n,d,c,k,v])=>{const own=S.owned[id];const eq=k==='theme'?S.equip.theme===v:k==='skin'?S.equip.skin===v:false;return `<div class="card"><div style="font-size:2rem">${ic}</div><b>${n}</b><p class="mute">${d}</p>${k==='item'?`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`:own?`<button class="btn sm ${eq?'':'cyan'}" data-act="equip" data-id="${id}" ${eq?'disabled':''}>${eq?'Equipped':'Equip'}</button>`:`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`}</div>`}).join('')}</div>
  <h2 style="margin-top:24px">Achievement wall (${Object.keys(S.ach).length}/${ACH.length})</h2><div class="shop">${ACH.map(([id,n,d,i])=>`<div class="card ${S.ach[id]?'':'locked'}"><div style="font-size:2rem">${i}</div><b>${n}</b><p class="mute">${d}</p><small>${S.ach[id]?'Unlocked '+prettyDate(S.ach[id]):'Locked'}</small></div>`).join('')}</div>`;
 
@@ -330,9 +332,11 @@ const ACT={
  async evdel(el){if(await confirmDlg('Delete this event?','Delete')){S.events=S.events.filter(e=>e.id!==el.dataset.id);save();render()}},
  adapt(){const over=S.events.filter(e=>e.type==='task'&&!e.done&&e.date<today()).sort(cmpEv);over.forEach((e,i)=>e.date=addDays(today(),Math.min(i,3)));save();toast(`Rescheduled ${over.length} tasks across the next few days.`,'ok');render()},
  buy(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(!it||S.sparks<it[4]){toast('Not enough Sparks.','err');return}
-  S.sparks-=it[4];if(it[0]==='freeze')S.streak.freezes++;else if(it[0]==='boost')S.boost=Math.max(S.boost,Date.now())+36e5;else S.owned[it[0]]=true;
+  S.sparks-=it[4];if(it[0]==='freeze')S.streak.freezes++;else if(it[0]==='boost')S.boost=Math.max(S.boost,Date.now())+36e5;else if(it[5]==='world'){S.breakWorlds=S.breakWorlds||['beach'];if(!S.breakWorlds.includes(it[6]))S.breakWorlds.push(it[6])}else S.owned[it[0]]=true;
   if(it[5]==='item')S.owned[it[0]+'_used']=true;checkAch();save();toast(`Purchased ${it[2]}!`,'ok');beep(700);render()},
  equip(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(it[5]==='theme')S.equip.theme=it[6];else S.equip.skin=it[6];applyTheme();save();render()},
+ setworld(el){if(!(S.breakWorlds||['beach']).includes(el.dataset.world))return;S.breakActive=el.dataset.world;save();render()},
+ setdecor(el){const d=el.dataset.decor;if(!(S.breakDecor||[]).includes(d))return;S.breakActiveDecor=d;save();render()},
  copywrap(){navigator.clipboard?.writeText(wrapText()).then(()=>toast('Summary copied.','ok'),()=>toast('Copy failed.','err'))},
  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download=`studysprint-backup-${today()}.json`;a.click()},
  async wipe(){if(await confirmDlg('This permanently deletes ALL StudySprint data in this browser.','Delete everything')){localStorage.removeItem(KEY);S=defaults();applyTheme();rollover();render();onboarding()}}
@@ -375,10 +379,11 @@ VIEW.challengehub=()=>head('Challenges','Build momentum through meaningful learn
 <section class="card s6"><h2>Mystery challenge</h2><p>Reveal a surprise learning task each day.</p><a class="btn" href="#quests">Reveal challenge →</a></section>
 <section class="card s6"><h2>Difficulty levels</h2><p>Starter, Momentum, Mastery and Elite challenge tiers.</p><div class="row wrap"><span class="pill">Starter · 1×</span><span class="pill">Momentum · 1.5×</span><span class="pill">Mastery · 2×</span><span class="pill">Elite · 3×</span></div></section>
 <section class="card s6"><h2>Teach-back challenge</h2><p>Test whether you can explain a topic clearly without notes.</p><a class="btn" href="#teach">Start Teach-Back →</a></section></div>`;
-VIEW.achievements=()=>head('Achievements & Wall of Fame','Your milestones, records and rewards.')+`<div class="grid">
-<section class="card s6"><h2>Wall of Fame</h2><p>Achievements earned through real activity.</p><a class="btn primary" href="#rewards">View badges & rewards →</a></section>
+VIEW.breaks=()=>{const worlds=[['beach','🏖️','Beach','A sunny shoreline, warm sand and a slow afternoon.',0],['mountain','🏔️','Mountains','A quiet cabin, pine trees and crisp air.',160],['underwater','🪸','Underwater','A glowing reef beneath a calm blue sea.',200],['sky','☁️','Above the clouds','A floating island with endless sky views.',240]];const active=worlds.find(w=>w[0]===S.breakActive)||worlds[0];const unlocked=S.breakWorlds||['beach'];const decor=LEVEL_REWARDS.filter(r=>(S.breakDecor||[]).includes(r.decor));return head('Breaks','Your little getaway between study sprints.',`<span class="pill">${unlocked.length}/4 worlds unlocked</span>`)+`<section class="card break-scene scene-${active[0]}"><div class="break-art">${active[1]} ${S.breakActiveDecor?((LEVEL_REWARDS.find(r=>r.decor===S.breakActiveDecor)||{}).icon||'') : ''}</div><h2>${active[2]}</h2><p>${active[3]}</p><small>Take a breather. Your progress will be here when you return.</small></section><h2 style="margin-top:20px">Choose your destination</h2><div class="shop">${worlds.map(w=>`<div class="card"><div class="break-icon">${w[1]}</div><b>${w[2]}</b><p class="mute">${w[3]}</p>${unlocked.includes(w[0])?`<button class="btn sm ${S.breakActive===w[0]?'primary':''}" data-act="setworld" data-world="${w[0]}">${S.breakActive===w[0]?'Visiting':'Visit'}</button>`:`<button class="btn sm" data-act="buy" data-id="world_${w[0]}" ${S.sparks<w[4]?'disabled':''}>Unlock · ${w[4]} ✦</button>`}</div>`).join('')}</div><section class="card" style="margin-top:18px"><h2>Getaway decorations</h2><p class="mute">Earn decorations as you level up. Select one to display in your break space.</p>${decor.length?`<div class="row wrap">${decor.map(d=>`<button class="btn sm ${S.breakActiveDecor===d.decor?'primary':''}" data-act="setdecor" data-decor="${d.decor}">${d.icon} ${d.name}</button>`).join('')}</div>`:empty('Reach level 2 to earn your first decoration.')}</section>`};
+VIEW.achievements=()=>head('Achievements & Wall of Fame','See what each milestone unlocks.')+`<div class="grid">
+<section class="card s6"><h2>Wall of Fame</h2><p>Achievements earned through real activity.</p><a class="btn primary" href="#rewards">Open achievement shop →</a></section>
 <section class="card s6"><h2>Personal records</h2><div class="row wrap"><div><div class="big">${S.best.session}</div><small>Longest session · min</small></div><div><div class="big">${S.best.day}</div><small>Best day · min</small></div><div><div class="big">${S.streak.best}</div><small>Longest streak</small></div></div></section>
-<section class="card s12"><h2>Study Wrapped</h2><p>See your activity patterns and weekly progress.</p><a class="btn" href="#wrapped">Open analytics →</a></section></div>`;
+<section class="card s12"><h2>Level rewards</h2><p class="mute">Level-ups grant Sparks and decorations for your Breaks space.</p><div class="shop">${LEVEL_REWARDS.map(r=>`<div class="card ${lvl(S.xp)>=r.level?'':'locked'}"><div class="break-icon">${r.icon}</div><b>Level ${r.level} · ${r.name}</b><p class="mute">+${r.sparks} Sparks and a Breaks decoration</p><small>${lvl(S.xp)>=r.level?'Unlocked':'Unlock at level '+r.level}</small></div>`).join('')}</div></section><section class="card s12"><h2>Study Wrapped</h2><p>See your activity patterns and weekly progress.</p><a class="btn" href="#wrapped">Open analytics →</a></section></div>`;
 function globalSearch(){
  const old=$('#globalSearch');if(old)return;
  const el=document.createElement('button');el.id='globalSearch';el.className='search-launch';el.type='button';el.innerHTML='⌕ <span>Search notes, subjects, tasks…</span><kbd>Ctrl K</kbd>';el.onclick=showSearch;
@@ -389,7 +394,7 @@ function showSearch(){
  S.notes.forEach(n=>items.push({title:n.title,sub:'Note · '+n.subject,href:'#notes',terms:n.title+' '+n.subject+' '+n.body}));
  S.cards.forEach(c=>items.push({title:c.front,sub:'Flashcard · '+c.subject,href:'#cards',terms:c.front+' '+c.back+' '+c.subject}));
  S.events.forEach(e=>items.push({title:e.title,sub:'Planner · '+e.date,href:'#planner',terms:e.title+' '+e.subject}));
- [['Home','Dashboard','#dashboard'],['Planner','Calendar and exams','#planner'],['Focus timer','Timed study','#timer'],['Manual session log','Record study without timer','#manual'],['Notes','Your notes','#notes'],['Flashcards','Spaced repetition','#cards'],['Teach-Back','Explain from memory','#teach'],['Daily quests','Proof-based challenges','#quests'],['Rewards and Wall of Fame','Achievements and Sparks','#rewards'],['Study Wrapped','Analytics','#wrapped'],['Settings','Preferences and data','#settings']].forEach(x=>items.push({title:x[0],sub:x[1],href:x[2],terms:x.join(' ')}));
+ [['Home','Dashboard','#dashboard'],['Planner','Calendar and exams','#planner'],['Focus timer','Timed study','#timer'],['Manual session log','Record study without timer','#manual'],['Notes','Your notes','#notes'],['Flashcards','Spaced repetition','#cards'],['Teach-Back','Explain from memory','#teach'],['Daily quests','Proof-based challenges','#quests'],['Rewards and Wall of Fame','Achievements and Sparks','#rewards'],['Breaks','Vacation worlds and decorations','#breaks'],['Study Wrapped','Analytics','#wrapped'],['Settings','Preferences and data','#settings']].forEach(x=>items.push({title:x[0],sub:x[1],href:x[2],terms:x.join(' ')}));
  openDlg('<div class="search-dialog"><h2>Quick search</h2><input id="globalQuery" type="search" placeholder="Search everything…" autofocus><div id="globalResults" class="stack"></div><p class="mute">Press Esc to close · Ctrl K to open</p></div>');
  const inp=$('#globalQuery'),out=$('#globalResults');
  const draw=()=>{const q=inp.value.trim().toLowerCase();const found=items.filter(x=>!q||(x.terms||'').toLowerCase().includes(q)).slice(0,12);out.innerHTML=found.map(x=>'<a class="item search-result" href="'+x.href+'"><b>'+esc(x.title)+'</b><small>'+esc(x.sub)+'</small></a>').join('')||empty('No matching results.')};
