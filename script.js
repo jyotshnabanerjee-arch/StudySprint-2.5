@@ -192,7 +192,7 @@ VIEW.dashboard=()=>{
  const h=new Date().getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  return head(`${greet}${S.settings.name?', '+esc(S.settings.name):''}`,'Your study life, upgraded.')+`<div class="grid">
  <section class="card hero s8"><div class="pet" aria-hidden="true">${S.equip.skin}</div><div><h2>Sprinty says</h2><p>${esc(companion())}</p><div class="row" style="margin-top:10px"><a class="btn primary" href="#timer">Start a sprint</a><a class="btn" href="#cards">Review ${due} due</a></div></div></section>
- <section class="card s4 row" style="justify-content:space-around"><div class="ring" style="--p:${p}"><span>L${lv}</span></div><div><div class="big">${S.xp}</div><small>XP · ${xpFor(lv+1)-S.xp} to next level</small></div></section>
+ <section class="card s4 level-card"><div class="level-top"><span>YOUR LEVEL</span><strong>\${lv}</strong></div><div class="level-track"><i style="width:\${p}%"></i></div><div class="row between"><small>\${S.xp} XP</small><small>\${xpFor(lv+1)-S.xp} to next level</small></div></section>
  <section class="card s4"><h2>Today's goal</h2><div class="big">${L.min}<small>/${S.settings.goal} min</small></div>${bar(pct(L.min,S.settings.goal))}</section>
  <section class="card s4"><h2>◇ Streak</h2><div class="big">${streakNow()} <small>days</small></div><small>Best ${S.streak.best} · ◇ ${S.streak.freezes} freezes</small></section>
  <section class="card s4"><h2>◇ Sparks</h2><div class="big">${S.sparks}</div><a href="#rewards">Visit the shop →</a></section>
