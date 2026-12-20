@@ -90,3 +90,11 @@ details{margin:6px 0}summary{cursor:pointer}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.calm *{animation:none!important;transition:none!important}
+
+/* Accessible light appearance */
+:root[data-theme=light]{--bg:#f4f5fb;--bg2:#ffffff;--card:rgba(255,255,255,.88);--line:rgba(31,37,64,.13);--text:#20243a;--mute:#646b86;--violet:#7650dc;--cyan:#089fba;--pink:#d92c82;--ok:#13865f;--warn:#a66a00}
+:root[data-theme=light] body{background:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.12),transparent),var(--bg)}
+:root[data-theme=light] .side{background:rgba(255,255,255,.82)}
+:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#fff;color:var(--text)}
+:root[data-theme=light] .ring span{background:#fff}
+:root[data-theme=light] .toast{background:#fff;color:#20243a}
