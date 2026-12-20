@@ -30,13 +30,13 @@ main{padding:28px clamp(14px,3vw,40px) 60px;max-width:1300px;width:100%;outline:
 @keyframes bob{50%{transform:translateY(-6px)}}
 .big{font-size:2.2rem;font-weight:700}
 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
-.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--text);padding:9px 16px;border-radius:12px;cursor:pointer;transition:.2s}
-.btn:hover:not(:disabled){background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.btn{font:inherit;font-size:.9rem;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.055);color:var(--text);padding:7px 12px;border-radius:9px;cursor:pointer;transition:background .16s,border-color .16s,color .16s;line-height:1.25}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.2)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:linear-gradient(90deg,var(--a1),var(--a2));border:0;color:#fff;box-shadow:0 6px 22px rgba(139,92,246,.35)}
+.btn.primary{background:linear-gradient(100deg,var(--a1),var(--a2));border:0;color:#fff;box-shadow:0 3px 12px rgba(139,92,246,.2)}
 .btn.cyan{background:var(--cyan);color:#06222a;border:0}
 .btn.danger{border-color:rgba(255,61,154,.5);color:#ff8cc4}
-.btn.sm{padding:5px 10px;font-size:.82rem}
+.btn.sm{padding:4px 9px;font-size:.78rem;border-radius:8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .between{justify-content:space-between}
 .stack{display:flex;flex-direction:column;gap:10px}
@@ -108,3 +108,13 @@ body.calm *{animation:none!important;transition:none!important}
 .radar-wrap svg{width:min(100%,280px);height:auto;overflow:visible}.radar-wrap text{font:10px Inter, sans-serif;fill:var(--mute)}
 .radar-grid{fill:none;stroke:var(--line);stroke-width:1.4}.radar-area{fill:rgba(139,92,246,.2);stroke:var(--violet);stroke-width:2.5}
 .wave-wrap svg{width:100%;height:auto}.wave-area{fill:rgba(34,211,238,.12)}.wave-line{fill:none;stroke:var(--cyan);stroke-width:3;stroke-linecap:round}
+
+/* Breaks / getaway worlds */
+.break-scene{min-height:230px;margin-top:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:7px;overflow:hidden;position:relative}
+.break-scene .break-art{font-size:4.5rem;filter:drop-shadow(0 8px 18px rgba(0,0,0,.18))}
+.scene-beach{background:linear-gradient(160deg,rgba(34,211,238,.24),rgba(251,191,36,.2) 55%,rgba(255,255,255,.04))}
+.scene-mountain{background:linear-gradient(160deg,rgba(34,211,238,.2),rgba(52,211,160,.18),rgba(255,255,255,.04))}
+.scene-underwater{background:linear-gradient(160deg,rgba(34,211,238,.3),rgba(59,130,246,.22),rgba(139,92,246,.16))}
+.scene-sky{background:linear-gradient(160deg,rgba(139,92,246,.25),rgba(255,255,255,.12),rgba(34,211,238,.16))}
+.break-icon{font-size:2.2rem;margin-bottom:8px}
+.shop .card .btn{margin-top:8px}
