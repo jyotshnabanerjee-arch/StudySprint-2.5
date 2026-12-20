@@ -273,3 +273,44 @@ main{padding-top:42px}
 @media(max-width:800px){.break-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}.break-setup{grid-template-columns:1fr}.escape-bottom{font-size:.68rem}}
 @media(max-width:430px){.break-destinations{grid-template-columns:1fr 1fr}.destination-card{min-height:140px;padding:12px}.escape-label{font-size:.58rem}.escape-top,.escape-bottom{padding:14px}.escape-center{padding:12px}}
 @media(prefers-reduced-motion:reduce){.escape-screen *,.vacation-world *{animation:none!important;transition:none!important}}
+
+
+/* Sidebar settings destination */
+#nav .nav-settings{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);color:var(--mute)}
+#nav .nav-settings span{font-size:1.05rem}
+#nav .nav-settings.on{color:var(--cyan);background:rgba(34,211,238,.1)}
+/* Actual scene artwork: bundled in assets/breaks, not preview-only images */
+.destination-card{padding:0 0 14px;overflow:hidden}
+.destination-image{display:block;width:100%;height:118px;object-fit:cover;border-radius:13px 13px 0 0;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .6s}
+.destination-card:hover .destination-image{transform:scale(1.045);filter:saturate(1.13)}
+.destination-symbol,.destination-card>b,.destination-card>p,.destination-card>small{margin-left:14px;margin-right:14px}
+.destination-symbol{margin-top:12px}
+.escape-landscape{isolation:isolate}
+.escape-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;animation:scene-image-drift 42s ease-in-out infinite alternate;transform:scale(1.035);filter:saturate(1.08)}
+.escape-landscape:after{z-index:1}
+.escape-landscape .scene-sun,.escape-landscape .scene-cloud,.escape-landscape .scene-mist,.escape-landscape .scene-birds,.escape-landscape .scene-glow,.escape-landscape .scene-water-shimmer{position:absolute;z-index:2;pointer-events:none}
+.escape-landscape .scene-sun{width:clamp(65px,10vw,150px);height:clamp(65px,10vw,150px);border-radius:50%;right:17%;top:14%;background:rgba(255,244,218,.72);box-shadow:0 0 70px 30px rgba(255,228,198,.3);filter:blur(2px);animation:sun-float 16s ease-in-out infinite alternate}
+.escape-landscape .scene-cloud{width:clamp(150px,22vw,330px);height:clamp(34px,5vw,68px);border-radius:50%;background:rgba(255,255,255,.42);filter:blur(13px);top:23%;left:5%;animation:cloud-float 35s ease-in-out infinite alternate}
+.escape-landscape .scene-cloud.cloud-b{top:38%;left:auto;right:3%;transform:scale(.72);animation-duration:48s}
+.escape-landscape .scene-mist{height:25%;width:60%;bottom:13%;left:-10%;border-radius:50%;background:rgba(255,255,255,.22);filter:blur(35px);animation:mist-drift 22s ease-in-out infinite alternate}
+.escape-landscape .scene-mist.mist-b{left:auto;right:-12%;bottom:20%;animation-duration:30s}
+.escape-landscape .scene-birds{top:31%;left:24%;color:rgba(255,255,255,.7);font-size:clamp(17px,2vw,30px);letter-spacing:14px;text-shadow:0 2px 12px rgba(30,40,70,.2);animation:birds-glide 24s linear infinite}
+.escape-landscape .scene-glow{inset:0;background:radial-gradient(ellipse at 50% 10%,rgba(255,255,255,.2),transparent 48%);animation:ambient-glow 9s ease-in-out infinite alternate}
+.escape-landscape .scene-water-shimmer{height:35%;bottom:0;left:-15%;right:-15%;background:repeating-linear-gradient(177deg,transparent 0 22px,rgba(231,255,247,.16) 24px 26px,transparent 29px 52px);mask-image:linear-gradient(transparent,black 35%);animation:water-glide 13s linear infinite}
+.escape-screen.scene-underwater .scene-cloud{width:13%;height:100%;top:0;left:20%;border-radius:0;background:linear-gradient(100deg,transparent,rgba(226,255,246,.22),transparent);filter:blur(14px);animation:underwater-ray 17s ease-in-out infinite alternate}
+.escape-screen.scene-underwater .scene-cloud.cloud-b{left:65%;right:auto;animation-duration:23s}
+.escape-screen.scene-underwater .scene-birds{top:auto;bottom:22%;left:16%;font-size:30px;letter-spacing:28px;color:rgba(255,229,196,.7);animation:reef-drift 18s ease-in-out infinite alternate}
+.escape-screen.scene-mountain .scene-mist{height:34%;bottom:9%;background:rgba(242,248,246,.42);filter:blur(42px)}
+.escape-screen.scene-beach .scene-water-shimmer{height:39%;bottom:10%;background:repeating-linear-gradient(178deg,transparent 0 18px,rgba(255,255,255,.25) 20px 22px,transparent 24px 45px)}
+.escape-screen.scene-sky .scene-mist{height:40%;bottom:8%;background:rgba(255,255,255,.4);filter:blur(48px)}
+.escape-screen.scene-sky .scene-cloud{background:rgba(255,255,255,.72);filter:blur(17px)}
+@keyframes scene-image-drift{0%{transform:scale(1.035) translate3d(-.5%,0,0)}100%{transform:scale(1.12) translate3d(.8%,-.4%,0)}}
+@keyframes sun-float{0%{transform:translate3d(0,0,0);opacity:.7}100%{transform:translate3d(-22px,14px,0);opacity:1}}
+@keyframes cloud-float{0%{translate:-6vw 0;opacity:.35}100%{translate:9vw 12px;opacity:.7}}
+@keyframes mist-drift{0%{transform:translateX(-4%) scale(.95);opacity:.25}100%{transform:translateX(12%) scale(1.15);opacity:.55}}
+@keyframes birds-glide{0%{transform:translateX(-20px) translateY(0);opacity:0}15%{opacity:.75}85%{opacity:.75}100%{transform:translateX(180px) translateY(-25px);opacity:0}}
+@keyframes ambient-glow{from{opacity:.35}to{opacity:.9}}
+@keyframes water-glide{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+@keyframes underwater-ray{from{transform:translateX(-20px) skewX(-5deg);opacity:.2}to{transform:translateX(32px) skewX(6deg);opacity:.8}}
+@keyframes reef-drift{from{transform:translateX(0) translateY(0)}to{transform:translateX(28px) translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.escape-image,.escape-landscape .scene-sun,.escape-landscape .scene-cloud,.escape-landscape .scene-mist,.escape-landscape .scene-birds,.escape-landscape .scene-glow,.escape-landscape .scene-water-shimmer{animation:none!important}}
