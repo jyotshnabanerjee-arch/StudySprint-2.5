@@ -398,3 +398,23 @@ main{padding-top:42px}
 @keyframes water-ripple{from{transform:translateX(-8%) translateY(0)}to{transform:translateX(8%) translateY(-7px)}}
 @keyframes glow-pulse{from{opacity:.2}to{opacity:.85}}
 @media(prefers-reduced-motion:reduce){.escape-image,.escape-landscape:before,.escape-landscape:after,.escape-landscape .scene-cloud,.escape-landscape .scene-sun,.escape-landscape .scene-mist,.escape-landscape .scene-water-shimmer,.escape-landscape .scene-glow,.escape-landscape .scene-birds{animation:none!important}}
+
+
+/* Weekly planner: airy seven-column schedule */
+.planner-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:stretch;padding:4px 0}
+.planner-week-day{min-width:0;min-height:245px;padding:13px 10px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(165deg,rgba(255,255,255,.035),rgba(255,255,255,.012));transition:border-color .2s,background .2s,transform .2s}
+.planner-week-day:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.planner-week-day.today{border:1.5px solid var(--cyan);background:linear-gradient(160deg,rgba(34,211,238,.13),rgba(139,92,246,.08));box-shadow:inset 0 0 0 1px rgba(34,211,238,.08),0 8px 28px rgba(34,211,238,.08)}
+.planner-week-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.planner-week-head span{font-size:.76rem;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.planner-week-head strong{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:1rem;background:rgba(255,255,255,.06)}
+.planner-week-day.today .planner-week-head strong{background:var(--cyan);color:#07131e}
+.planner-week-count{display:block;margin:9px 0 12px;color:var(--mute);font-size:.68rem}
+.planner-week-events{display:grid;gap:7px}
+.planner-week-events .item{padding:8px;border-radius:10px;font-size:.72rem;overflow-wrap:anywhere}
+.planner-week-events .item p{font-size:.67rem}
+.planner-week-empty{color:var(--mute);opacity:.45;font-size:1.1rem}
+.noise-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:11px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.12);color:#fff;font-weight:750;cursor:pointer;transition:background .2s,border-color .2s}
+.noise-toggle:hover,.noise-toggle:focus-visible{background:rgba(255,255,255,.22);border-color:#fff;outline:2px solid rgba(255,255,255,.35);outline-offset:2px}
+@media(max-width:1000px){.planner-week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.planner-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.planner-week-day{min-height:175px}}
