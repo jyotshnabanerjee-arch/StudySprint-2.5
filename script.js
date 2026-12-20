@@ -10,7 +10,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>fmt(new Date());
-const parse=s=>new Date(s+'T00:00:00');
+const parse=s=>{const [y,m,d]=String(s||'').slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d)};
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const pct=(a,b)=>b?Math.min(100,a/b*100):0;
@@ -265,7 +265,7 @@ VIEW.planner=()=>{
  const cur=PL.cur,ev=d=>S.events.filter(e=>e.date===d).sort(cmpEv);
  let body='';
  if(PL.mode==='day')body=`<h2>${prettyDate(cur)}</h2><div class="stack">${ev(cur).map(evRow).join('')||empty('Nothing planned for this day.')}</div>`;
- else if(PL.mode==='week'){const d=parse(cur),mon=addDays(cur,-((d.getDay()+6)%7));body=`<div class="planner-week-list">${Array.from({length:7},(_,i)=>{const s=addDays(mon,i),dt=parse(s),items=ev(s);return `<div class="planner-week-day ${s===today()?'today':''}"><div class="planner-week-head"><span>${dt.toLocaleDateString(undefined,{weekday:'long'})}</span><strong>${dt.getDate()}</strong></div><div class="planner-week-events">${items.map(e=>`<div class="planner-week-task">${evRow(e)}</div>`).join('')||'<span class="planner-week-empty">No tasks planned</span>'}</div></div>`}).join('')}</div>`}
+ else if(PL.mode==='week'){const d=parse(cur),mon=addDays(cur,-((d.getDay()+6)%7));body=`<div class="planner-week-list">${Array.from({length:7},(_,i)=>{const s=addDays(mon,i),dt=parse(s),items=ev(s);return `<div class="planner-week-day ${s===today()?'today':''}"><div class="planner-week-head"><span>${dt.toLocaleDateString(undefined,{weekday:'long'})}</span><strong>${dt.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</strong></div><div class="planner-week-events">${items.map(e=>`<div class="planner-week-task">${evRow(e)}</div>`).join('')||'<span class="planner-week-empty">No tasks planned</span>'}</div></div>`}).join('')}</div>`}
  else{const d=parse(cur),f=new Date(d.getFullYear(),d.getMonth(),1),off=(f.getDay()+6)%7,n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
   body=`<h2>${d.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><div class="week">${Array.from({length:Math.ceil((off+n)/7)*7},(_,i)=>{const day=i-off+1;if(day<1||day>n)return '<div class="day dim"></div>';const s=fmt(new Date(d.getFullYear(),d.getMonth(),day));return `<div class="day ${s===today()?'today':''}"><b>${day}</b>${ev(s).map(evChip).join('')}</div>`}).join('')}</div>`}
  const exams=S.events.filter(e=>e.type==='exam'&&e.date>=today()).sort(cmpEv),over=S.events.filter(e=>e.type==='task'&&!e.done&&e.date<today());
