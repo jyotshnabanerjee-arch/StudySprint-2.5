@@ -81,15 +81,15 @@ function companion(){
 }
 
 /* ---------- Quests (proof-based) ---------- */
-const mkQ=(type,title,desc,target,xp,coins,extra={})=>({id:uid(),type,title,desc,target,xp,coins,base:curVal(type),claimed:false,proof:'',...extra});
+const mkQ=(type,title,desc,target,xp,coins,extra={})=>({id:uid(),type,title,desc,target,xp,coins,difficulty:extra.difficulty||'Momentum',base:curVal(type),claimed:false,proof:'',...extra});
 function curVal(type){const L=dayLog();return {min:L.min,cards:L.cards,notes:L.notes,teach:L.teach}[type]||0}
 function genQuests(){
  const n=Math.floor(parse(today())/864e5)%3,a=[25,30,40][n],b=[8,10,12][n];
- return[mkQ('min','Deep focus',`Log ${a} minutes with the focus timer`,a,40,10),
-  mkQ('cards','Active recall',`Review ${b} flashcards`,b,30,8),
-  mkQ('notes','Capture knowledge','Save a new note with at least 40 words',1,30,8),
-  mkQ('teach','Teach it back','Submit a Teach-Back explanation of 50+ words',1,50,12),
-  mkQ('proof','Prove it in writing','Write 30+ words summarising what you learned today',1,35,8)];
+ return[mkQ('min','Deep focus',`Log ${a} minutes with the focus timer`,a,40,10,{difficulty:'Momentum'}),
+  mkQ('cards','Active recall',`Review ${b} flashcards`,b,30,8,{difficulty:'Starter'}),
+  mkQ('notes','Capture knowledge','Save a new note with at least 40 words',1,30,8,{difficulty:'Starter'}),
+  mkQ('teach','Teach it back','Submit a Teach-Back explanation of 50+ words',1,50,12,{difficulty:'Mastery'}),
+  mkQ('proof','Prove it in writing','Write 30+ words summarising what you learned today',1,35,8,{difficulty:'Momentum'})];
 }
 function qProg(q){return q.type==='proof'?(words(q.proof)>=30?1:0):Math.max(0,curVal(q.type)-q.base)}
 const qUnit={min:'min of timer sessions',cards:'cards reviewed',notes:'qualifying notes saved',teach:'Teach-Backs submitted',proof:'written proof'};
@@ -102,7 +102,7 @@ function rollover(){
 function questCard(q,full){
  const p=qProg(q),ok=p>=q.target;
  return `<div class="item ${q.claimed?'done':''}"><div class="row between"><b>${q.mystery?'🎁 ':''}${esc(q.title)}</b><span class="pill ${q.claimed?'ok':'pink'}">${q.claimed?'Claimed':`+${q.xp} XP · +${q.coins} ✦`}</span></div>
- <small>${esc(q.desc)}</small>${bar(pct(p,q.target))}<small>Proof: ${Math.min(p,q.target)}/${q.target} ${qUnit[q.type]}</small>
+ <small>${esc(q.desc)} · <b>${esc(q.difficulty||'Momentum')}</b></small>${bar(pct(p,q.target))}<small>Proof: ${Math.min(p,q.target)}/${q.target} ${qUnit[q.type]}</small>
  ${full?(q.type==='proof'&&!q.claimed?`<form data-form="proof" data-id="${q.id}" class="stack" style="margin-top:8px"><textarea name="proof" placeholder="What did you learn today? (30+ words)" aria-label="Written proof">${esc(q.proof)}</textarea><small>${words(q.proof)} words saved</small><button class="btn sm">Save proof</button></form>`:'')+
  `<div class="row" style="margin-top:8px"><button class="btn primary sm" data-act="claim" data-id="${q.id}" ${q.claimed||!ok?'disabled':''}>${q.claimed?'Claimed ✔':ok?'Claim reward':'Complete the proof first'}</button></div>`:''}</div>`;
 }
@@ -301,10 +301,10 @@ const ACT={
  tfinish(){finishTimer(false)},
  async tdiscard(){if(await confirmDlg('Discard this session without logging it?','Discard')){S.timer={...S.timer,state:'idle',start:0,acc:0};save();render()}},
  preset(el){$('[name=target]').value=el.dataset.m},
- claim(el){const q=byId(S.quests.list,el.dataset.id);if(!q||q.claimed)return;if(qProg(q)<q.target){toast('Proof requirements not met yet.','err');return}q.claimed=true;S.totals.quests++;beep(770);addXP(q.xp,q.coins);render()},
+ claim(el){const q=byId(S.quests.list,el.dataset.id);if(!q||q.claimed)return;if(qProg(q)<q.target){toast('Proof requirements not met yet.','err');return}q.claimed=true;S.totals.quests++;beep(770);const mult={Starter:1,Momentum:1.5,Mastery:2,Elite:3}[q.difficulty||'Momentum']||1;addXP(Math.round(q.xp*mult),Math.round(q.coins*mult));render()},
  mystery(){if(S.mystery.date===today()){toast('You already revealed today\'s mystery challenge.');return}
   const [type,title,desc,target,xp,coins]=MYST[Math.floor(Math.random()*MYST.length)];S.quests.list.push(mkQ(type,title,desc,target,xp,coins,{mystery:true}));S.mystery={date:today()};save();toast('🎁 Mystery challenge added to Quests!','ok');render()},
- async resetday(){if(await confirmDlg('Start today\'s quests over? Your XP, coins, streaks, notes, cards and achievements are kept. You can undo this.','Reset day')){S.undo={at:Date.now(),quests:clone(S.quests),mystery:clone(S.mystery)};S.quests={date:today(),list:genQuests()};S.mystery={date:''};save();toast('Day reset. Use Undo if that was a mistake.');render()}},
+ async resetday(){if(await confirmDlg('Reset today’s progress? Your XP, Sparks, streak, history, notes, cards and achievements are kept.','Reset day')){S.undo={at:Date.now(),quests:clone(S.quests),mystery:clone(S.mystery),log:clone(S.log[today()]||null)};S.quests={date:today(),list:genQuests()};S.mystery={date:''};S.log[today()]={min:0,cards:0,notes:0,teach:0,xp:0};save();toast('Today reset. Undo is available for 10 seconds.');render();setTimeout(()=>{if(S.undo&&Date.now()-S.undo.at>=10000){S.undo=null;save();render()}},10000)}},
  undo(){if(!S.undo||Date.now()-S.undo.at>10000){S.undo=null;toast('Undo window has expired.','err');return}S.quests=S.undo.quests;S.mystery=S.undo.mystery;if(S.undo.log)S.log[today()]=S.undo.log;else delete S.log[today()];S.undo=null;save();toast('Reset undone.','ok');render()},
  recall(el){const n=byId(S.notes,el.dataset.id),c=clozes(n.body);openDlg(`<form method="dialog"><h2>🧠 Recall: ${esc(n.title)}</h2><p class="mute">Fill the blank in your head, then reveal.</p>${c.map(x=>`<details><summary>${esc(x.q)}</summary><p><b>${esc(x.a)}</b></p></details>`).join('')||empty('Note is too short to quiz. Add more sentences.')}<button class="btn" style="margin-top:12px">Close</button></form>`)},
  n2c(el){const n=byId(S.notes,el.dataset.id);let k=0;clozes(n.body).forEach(x=>{if(!S.cards.some(c=>c.front===x.q)){S.cards.push({id:uid(),front:x.q,back:x.a+' — '+x.full,subject:n.subject,box:0,due:today(),reps:0});k++}});save();toast(k?`Created ${k} flashcards.`:'No new flashcards to create.',k?'ok':'');render()},
