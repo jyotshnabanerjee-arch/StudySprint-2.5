@@ -24,7 +24,7 @@ function defaults(){return{v:1,settings:{name:'',goal:60,sound:true,calm:false,o
  notes:[],cards:[],teach:[],gaps:[],quests:{date:'',list:[]},events:[],ach:{},owned:{},equip:{theme:'default',skin:'🦊'},
  boost:0,mystery:{date:''},undo:null}}
 let S=load();
-function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o.sparks==null)o.sparks=Math.max(0,Number(o.coins)||0);const state=deepMerge(defaults(),o);state.sparks=Math.max(0,Number(state.sparks)||0);return state}}catch(e){console.error(e)}return defaults()}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o.sparks==null || (Number(o.sparks)===0 && Number(o.coins)>0))o.sparks=Math.max(0,Number(o.coins)||0);const state=deepMerge(defaults(),o);state.sparks=Math.max(0,Number(state.sparks)||0);return state}}catch(e){console.error(e)}return defaults()}
 function deepMerge(base,o){for(const k in o){if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))deepMerge(base[k],o[k]);else base[k]=o[k]}return base}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage may be full or blocked.','err')}}
 const dayLog=(d=today())=>S.log[d]||(S.log[d]={min:0,cards:0,notes:0,teach:0,xp:0});
@@ -274,7 +274,7 @@ VIEW.planner=()=>{
 };
 
 const SHOP=[['freeze','🧊','Streak Freeze','Saves your streak if you miss one day',60,'item'],['boost','⚡','2× XP (1 hour)','Double XP for 60 minutes',40,'item'],['th_sunset','🌅','Sunset theme','Pink-orange accents',120,'theme','sunset'],['th_ocean','🌊','Ocean theme','Cyan-violet accents',120,'theme','ocean'],['sk_cat','🐱','Cat companion','Swap your companion',80,'skin','🐱'],['sk_robot','🤖','Robo companion','Swap your companion',150,'skin','🤖'],['sk_dragon','🐲','Dragon companion','Swap your companion',300,'skin','🐲']];
-VIEW.rewards=()=>`${head('Rewards','Spend coins earned from real study.',`<span class="pill">✦ ${S.sparks} coins</span>`)}<h2>Shop</h2><div class="shop">${SHOP.map(([id,ic,n,d,c,k,v])=>{const own=S.owned[id];const eq=k==='theme'?S.equip.theme===v:k==='skin'?S.equip.skin===v:false;return `<div class="card"><div style="font-size:2rem">${ic}</div><b>${n}</b><p class="mute">${d}</p>${k==='item'?`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`:own?`<button class="btn sm ${eq?'':'cyan'}" data-act="equip" data-id="${id}" ${eq?'disabled':''}>${eq?'Equipped':'Equip'}</button>`:`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`}</div>`}).join('')}</div>
+VIEW.rewards=()=>`${head('Rewards','Spend Sparks earned from real study.',`<span class="pill">✦ ${S.sparks} Sparks</span>`)}<h2>Shop</h2><div class="shop">${SHOP.map(([id,ic,n,d,c,k,v])=>{const own=S.owned[id];const eq=k==='theme'?S.equip.theme===v:k==='skin'?S.equip.skin===v:false;return `<div class="card"><div style="font-size:2rem">${ic}</div><b>${n}</b><p class="mute">${d}</p>${k==='item'?`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`:own?`<button class="btn sm ${eq?'':'cyan'}" data-act="equip" data-id="${id}" ${eq?'disabled':''}>${eq?'Equipped':'Equip'}</button>`:`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`}</div>`}).join('')}</div>
  <h2 style="margin-top:24px">Achievement wall (${Object.keys(S.ach).length}/${ACH.length})</h2><div class="shop">${ACH.map(([id,n,d,i])=>`<div class="card ${S.ach[id]?'':'locked'}"><div style="font-size:2rem">${i}</div><b>${n}</b><p class="mute">${d}</p><small>${S.ach[id]?'Unlocked '+prettyDate(S.ach[id]):'Locked'}</small></div>`).join('')}</div>`;
 
 function weekData(){return Array.from({length:7},(_,i)=>{const d=addDays(today(),i-6);return{d,L:S.log[d]||{min:0,cards:0,notes:0,teach:0,xp:0}}})}
@@ -329,7 +329,7 @@ const ACT={
  evdone(el){const e=byId(S.events,el.dataset.id);e.done=el.checked;save();render()},
  async evdel(el){if(await confirmDlg('Delete this event?','Delete')){S.events=S.events.filter(e=>e.id!==el.dataset.id);save();render()}},
  adapt(){const over=S.events.filter(e=>e.type==='task'&&!e.done&&e.date<today()).sort(cmpEv);over.forEach((e,i)=>e.date=addDays(today(),Math.min(i,3)));save();toast(`Rescheduled ${over.length} tasks across the next few days.`,'ok');render()},
- buy(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(!it||S.sparks<it[4]){toast('Not enough coins.','err');return}
+ buy(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(!it||S.sparks<it[4]){toast('Not enough Sparks.','err');return}
   S.sparks-=it[4];if(it[0]==='freeze')S.streak.freezes++;else if(it[0]==='boost')S.boost=Math.max(S.boost,Date.now())+36e5;else S.owned[it[0]]=true;
   if(it[5]==='item')S.owned[it[0]+'_used']=true;checkAch();save();toast(`Purchased ${it[2]}!`,'ok');beep(700);render()},
  equip(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(it[5]==='theme')S.equip.theme=it[6];else S.equip.skin=it[6];applyTheme();save();render()},
