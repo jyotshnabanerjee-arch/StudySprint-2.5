@@ -288,7 +288,7 @@ VIEW.wrapped=()=>{
 };
 function wrapText(){const w=weekData(),s=k=>w.reduce((a,x)=>a+x.L[k],0);return `StudySprint Wrapped: ${s('min')} min studied, ${s('cards')} cards reviewed, ${s('notes')} notes, ${s('teach')} Teach-Backs, ${s('xp')} XP. Level ${lvl(S.xp)}, ${streakNow()}-day streak.`}
 
-VIEW.settings=()=>head('Settings','Everything is stored in this browser only.')+`<div class="grid"><section class="card s6"><h2>Profile &amp; preferences</h2><form data-form="settings" class="stack"><label>Appearance<select name="theme"><option value="dark" '+((S.settings.theme||'dark')==='dark'?'selected':'')+'>Dark</option><option value="light" '+(S.settings.theme==='light'?'selected':'')+'>Light</option></select></label><label>Name<input name="name" maxlength="30" value="${esc(S.settings.name)}"></label><label>Daily goal (minutes)<input name="goal" type="number" min="10" max="600" required value="${S.settings.goal}"></label>
+VIEW.settings=()=>head('Settings','Everything is stored in this browser only.')+`<div class="grid"><section class="card s6"><h2>Profile &amp; preferences</h2><form data-form="settings" class="stack"><label>Appearance<select name="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label><label>Name<input name="name" maxlength="30" value="${esc(S.settings.name)}"></label><label>Daily goal (minutes)<input name="goal" type="number" min="10" max="600" required value="${S.settings.goal}"></label>
  <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="sound" style="width:auto" ${S.settings.sound?'checked':''}> Sound effects</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="calm" style="width:auto" ${S.settings.calm?'checked':''}> Reduce animations</label><button class="btn primary">Save settings</button></form></section>
  <section class="card s6"><h2>Your data</h2><div class="stack"><button class="btn" data-act="export">⬇ Export backup (JSON)</button><label>Import backup<input type="file" id="imp" accept="application/json"></label><button class="btn danger" data-act="wipe">Delete all data</button></div>
  <div class="proto" style="margin-top:12px"><b>Prototype limits:</b> no login, cloud sync or cross-device progress; peer verification is simulated and sharing is private. These need a backend.</div></section></div>`;
@@ -364,6 +364,7 @@ function applyTheme(){document.documentElement.dataset.theme=S.settings.theme||S
 function render(){
  const v=VIEW[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
  try{$('#main').innerHTML=VIEW[v]()}catch(e){console.error(e);$('#main').innerHTML=`<div class="card"><h2>Something went wrong</h2><p class="mute">This view failed to load. Your data is safe.</p></div>`}
+ const themeSelect=$('[name=theme]');if(themeSelect)themeSelect.value=S.settings.theme||'dark';
  $('#nav').innerHTML=VIEWS.map(([id,i,n])=>`<a href="#${id}" class="${id===v?'on':''}" ${id===v?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${n}</a>`).join('');
  $('#sideFoot').innerHTML=`${S.equip.skin} Level ${lvl(S.xp)} · ✦ ${S.sparks}<br>🔥 ${streakNow()}-day streak`;
 }
