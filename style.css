@@ -365,3 +365,36 @@ main{padding-top:42px}
 .escape-screen.scene-mountain .scene-cloud{top:18%;height:clamp(40px,7vw,90px);background:rgba(255,255,255,.56);filter:blur(15px)}
 .escape-screen.scene-mountain .scene-mist{bottom:14%;height:34%;width:78%;background:rgba(240,249,248,.42);filter:blur(40px)}
 @media(max-width:760px){.escape-return{min-height:42px;padding:0 14px!important;font-size:.76rem!important}}
+
+
+/* High-visibility cinematic movement for the break destinations */
+.escape-landscape{overflow:hidden!important;background:#1b3550!important}
+.escape-image{display:block!important;opacity:1!important;visibility:visible!important;object-fit:cover!important;object-position:center!important;animation:cinematic-pan 18s ease-in-out infinite alternate!important;transform-origin:center center;will-change:transform,filter;filter:saturate(1.13) contrast(1.05)!important}
+.escape-landscape:before{content:"";position:absolute;z-index:2;inset:-35%;pointer-events:none;background:linear-gradient(112deg,transparent 32%,rgba(255,255,255,.11) 46%,rgba(255,255,255,.02) 51%,transparent 66%);animation:light-sweep 13s ease-in-out infinite alternate;mix-blend-mode:screen}
+.escape-landscape:after{animation:shade-breathe 8s ease-in-out infinite alternate!important}
+.escape-landscape .scene-cloud{z-index:3!important;animation:cloud-drift-clear 15s ease-in-out infinite alternate!important;opacity:.7!important}
+.escape-landscape .scene-cloud.cloud-b{animation:cloud-drift-back 21s ease-in-out infinite alternate!important;opacity:.52!important}
+.escape-landscape .scene-sun{z-index:3!important;animation:sun-breathe 8s ease-in-out infinite alternate!important}
+.escape-landscape .scene-mist{z-index:3!important;animation:mist-roll 12s ease-in-out infinite alternate!important}
+.escape-landscape .scene-mist.mist-b{animation:mist-roll-back 17s ease-in-out infinite alternate!important}
+.escape-landscape .scene-water-shimmer{z-index:3!important;animation:water-ripple 4.8s linear infinite!important;opacity:.78}
+.escape-landscape .scene-glow{z-index:3!important;animation:glow-pulse 5s ease-in-out infinite alternate!important}
+.escape-landscape .scene-birds{z-index:4!important;animation:birds-glide 14s linear infinite!important}
+.escape-screen.scene-mountain .escape-image{object-position:center 44%!important;filter:saturate(1.04) contrast(1.09)!important}
+.escape-screen.scene-mountain .scene-cloud{top:17%!important;height:clamp(50px,8vw,110px)!important;background:rgba(255,255,255,.58)!important;filter:blur(18px)!important}
+.escape-screen.scene-mountain .scene-mist{bottom:12%!important;height:36%!important;background:rgba(240,249,248,.52)!important;filter:blur(45px)!important}
+.escape-screen.scene-beach .scene-water-shimmer{height:42%!important;bottom:9%!important}
+.escape-screen.scene-underwater .scene-cloud{animation:underwater-ray 9s ease-in-out infinite alternate!important}
+.escape-screen.scene-underwater .scene-water-shimmer{animation:water-ripple 6s linear infinite!important}
+.escape-screen.scene-sky .scene-cloud{background:rgba(255,255,255,.78)!important;filter:blur(20px)!important}
+@keyframes cinematic-pan{0%{transform:scale(1.03) translate3d(-.7%,.3%,0)}50%{transform:scale(1.10) translate3d(.3%,-.4%,0)}100%{transform:scale(1.16) translate3d(.8%,.2%,0)}}
+@keyframes light-sweep{0%{transform:translateX(-18%) rotate(-3deg);opacity:.15}50%{opacity:.55}100%{transform:translateX(18%) rotate(3deg);opacity:.2}}
+@keyframes shade-breathe{from{opacity:.78}to{opacity:1}}
+@keyframes cloud-drift-clear{from{transform:translate3d(-5vw,0,0) scale(.94)}to{transform:translate3d(7vw,14px,0) scale(1.06)}}
+@keyframes cloud-drift-back{from{transform:translate3d(5vw,8px,0) scale(.8)}to{transform:translate3d(-7vw,-9px,0) scale(.96)}}
+@keyframes sun-breathe{from{transform:translate3d(-8px,5px,0) scale(.96);opacity:.55}to{transform:translate3d(12px,-8px,0) scale(1.07);opacity:.96}}
+@keyframes mist-roll{from{transform:translate3d(-8%,6px,0) scale(.9);opacity:.18}to{transform:translate3d(15%,-12px,0) scale(1.18);opacity:.64}}
+@keyframes mist-roll-back{from{transform:translate3d(9%,0,0) scale(1.1);opacity:.16}to{transform:translate3d(-12%,-14px,0) scale(.9);opacity:.56}}
+@keyframes water-ripple{from{transform:translateX(-8%) translateY(0)}to{transform:translateX(8%) translateY(-7px)}}
+@keyframes glow-pulse{from{opacity:.2}to{opacity:.85}}
+@media(prefers-reduced-motion:reduce){.escape-image,.escape-landscape:before,.escape-landscape:after,.escape-landscape .scene-cloud,.escape-landscape .scene-sun,.escape-landscape .scene-mist,.escape-landscape .scene-water-shimmer,.escape-landscape .scene-glow,.escape-landscape .scene-birds{animation:none!important}}
