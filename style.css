@@ -189,3 +189,13 @@ main{padding-top:42px}
 @keyframes land-drift{from{translate:0 0}to{translate:10px 3px}}
 @keyframes water-breathe{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 @media(max-width:760px){.week-strip{grid-template-columns:repeat(7,minmax(52px,1fr));overflow-x:auto}.week-tile{padding:8px 4px}.week-tile>strong{font-size:1.2rem}.vacation-world,.vacation-overlay{min-height:300px}.vacation-overlay{padding:18px}}
+
+/* Percentage gauge row for weekly summaries; no histogram columns */
+.bars{display:flex;align-items:center;justify-content:space-between;gap:8px;height:auto;flex-wrap:wrap}
+.bars>div{height:auto;min-height:0;flex:1 1 54px;display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:9px 5px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.bars i{width:28px!important;height:28px!important;min-height:28px!important;flex:0 0 28px;border-radius:50%;background:conic-gradient(var(--cyan),var(--violet),var(--pink));position:relative}
+.bars i:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg2)}
+.bars span{font-weight:700;font-size:.8rem}.bars small{font-size:.68rem}
+.tech-pet{font-family:"Space Grotesk";color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.35)}
+.btn.selected{color:var(--cyan);background:rgba(34,211,238,.12)}
+@media(max-width:760px){.bars>div{flex:1 1 42%}}
