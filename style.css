@@ -458,3 +458,22 @@ main{padding-top:42px}
  .planner-week-grid{grid-template-columns:repeat(7,minmax(148px,1fr))}
  .planner-week-day{min-height:210px}
 }
+
+
+/* Weekly planner: vertical day rows with horizontal task cards */
+.planner-week-list{display:flex;flex-direction:column;gap:10px;width:100%;padding:4px 0}
+.planner-week-list .planner-week-day{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start;gap:14px;min-width:0;min-height:0;padding:13px 15px}
+.planner-week-list .planner-week-head{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;min-width:0;padding:4px 0}
+.planner-week-list .planner-week-head span{white-space:nowrap;writing-mode:horizontal-tb;text-transform:none;font-size:.88rem}
+.planner-week-list .planner-week-count{display:none}
+.planner-week-list .planner-week-events{display:flex;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:8px;min-width:0}
+.planner-week-list .planner-week-task{flex:1 1 220px;min-width:190px;max-width:100%}
+.planner-week-list .planner-week-task .item{height:100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:9px 11px}
+.planner-week-list .planner-week-task .item label{min-width:0;flex:1}
+.planner-week-list .planner-week-task .item label span{min-width:0;overflow-wrap:anywhere}
+.planner-week-list .planner-week-empty{align-self:center;font-size:.8rem;opacity:.65}
+@media(max-width:600px){
+ .planner-week-list .planner-week-day{grid-template-columns:1fr;gap:7px}
+ .planner-week-list .planner-week-head{justify-content:flex-start;gap:12px}
+ .planner-week-list .planner-week-task{flex:1 1 100%;min-width:0}
+}
