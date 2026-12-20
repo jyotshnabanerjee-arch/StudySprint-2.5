@@ -199,3 +199,77 @@ main{padding-top:42px}
 .tech-pet{font-family:"Space Grotesk";color:var(--cyan);text-shadow:0 0 24px rgba(34,211,238,.35)}
 .btn.selected{color:var(--cyan);background:rgba(34,211,238,.12)}
 @media(max-width:760px){.bars>div{flex:1 1 42%}}
+
+
+/* Immersive timed Breaks */
+.break-destinations{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.destination-card{width:100%;min-height:160px;text-align:left;color:var(--text);cursor:pointer;transition:transform .22s,border-color .22s,background .22s}
+.destination-card:hover:not(:disabled),.destination-card.destination-selected{transform:translateY(-3px);border-color:var(--cyan);background:linear-gradient(145deg,rgba(34,211,238,.12),rgba(139,92,246,.09))}
+.destination-card:disabled{opacity:.45;cursor:not-allowed}
+.destination-symbol{font:700 1.5rem "Space Grotesk";color:var(--cyan)}
+.destination-card small{color:var(--cyan);font-weight:700}
+.break-setup{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:center}
+.break-timer-picks{display:flex;flex-direction:column;gap:12px}
+.break-custom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.break-custom input{width:90px;min-width:70px}
+.escape-screen{position:fixed!important;inset:0!important;z-index:9999;overflow:hidden!important;width:100vw;height:100dvh;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;color:#f8f8ff;background:#172d43;display:flex;flex-direction:column;justify-content:space-between}
+.escape-landscape{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#c8c6df 0%,#f0c8bf 48%,#e9d5bd 100%)}
+.escape-landscape:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,25,47,.02),rgba(12,24,42,.04) 52%,rgba(10,19,34,.32));pointer-events:none}
+.escape-landscape .scene-sun{width:120px;height:120px;right:18%;top:16%;background:#fff0d6;box-shadow:0 0 80px 24px rgba(255,220,184,.28);animation:sun-drift 18s ease-in-out infinite alternate}
+.escape-landscape .scene-cloud{width:260px;height:58px;background:rgba(255,255,255,.62);filter:blur(4px);animation:cloud-drift 42s ease-in-out infinite alternate}
+.escape-landscape .cloud-a{top:19%;left:8%}.escape-landscape .cloud-b{top:35%;right:12%;animation-duration:55s}
+.escape-landscape .scene-mountain-back,.escape-landscape .scene-mountain-front{position:absolute;left:-5%;right:-5%;bottom:18%;height:58%;clip-path:polygon(0 100%,12% 55%,25% 5%,36% 58%,51% 0,67% 62%,80% 12%,100% 100%);background:linear-gradient(150deg,#8499b5,#617c9b);animation:land-drift 30s ease-in-out infinite alternate}
+.escape-landscape .scene-mountain-front{bottom:0;height:44%;clip-path:polygon(0 45%,18% 4%,34% 56%,54% 12%,73% 57%,90% 20%,100% 45%,100% 100%,0 100%);background:linear-gradient(160deg,#a1bba9,#567f79);animation-duration:38s}
+.escape-landscape .scene-water{position:absolute;left:-5%;right:-5%;bottom:0;height:46%;opacity:1;background:linear-gradient(180deg,rgba(117,205,211,.88),#347f99 70%,#286a84);clip-path:polygon(0 12%,12% 8%,26% 15%,42% 7%,58% 14%,72% 6%,87% 14%,100% 8%,100% 100%,0 100%);animation:water-breathe 7s ease-in-out infinite alternate}
+.escape-landscape .scene-shore{position:absolute;left:-5%;right:-5%;bottom:0;height:26%;opacity:1;background:linear-gradient(180deg,#f4dfc5,#d8c1a7);clip-path:polygon(0 42%,15% 20%,30% 36%,49% 12%,68% 31%,84% 13%,100% 25%,100% 100%,0 100%)}
+.escape-landscape .scene-reef{position:absolute;left:0;right:0;bottom:0;height:30%;opacity:0;background:radial-gradient(ellipse at 18% 100%,#6eb6a0 0 12%,transparent 13%),radial-gradient(ellipse at 82% 100%,#55a58f 0 18%,transparent 19%)}
+.escape-landscape .scene-glow{position:absolute;inset:-20%;opacity:0;background:radial-gradient(ellipse at 50% 10%,rgba(255,255,255,.55),transparent 45%);animation:glow-pulse 10s ease-in-out infinite alternate}
+.escape-screen.scene-beach .escape-landscape{background:linear-gradient(180deg,#9da9d0 0%,#f0bdb5 37%,#f6d7c2 58%,#6bbbc5 100%)}
+.escape-screen.scene-beach .scene-mountain-back{bottom:26%;height:24%;clip-path:polygon(0 100%,16% 50%,30% 62%,44% 42%,60% 68%,78% 30%,100% 100%);background:#788a9c;opacity:.7}
+.escape-screen.scene-beach .scene-mountain-front{display:none}
+.escape-screen.scene-beach .scene-water{height:48%;background:linear-gradient(180deg,#7bd0d1,#398fa5 75%,#286c87)}
+.escape-screen.scene-beach .scene-shore{height:23%;background:linear-gradient(180deg,#f3ddc2,#d7c2a9)}
+.escape-screen.scene-mountain .escape-landscape{background:linear-gradient(180deg,#b7d4ec 0%,#f5d9d0 42%,#d9e3e7 66%,#8ba99d 100%)}
+.escape-screen.scene-mountain .scene-sun{right:24%;top:12%;width:94px;height:94px;opacity:.85}
+.escape-screen.scene-mountain .scene-mountain-back{bottom:12%;height:72%;clip-path:polygon(0 100%,13% 42%,23% 54%,43% 0,58% 52%,75% 12%,100% 100%);background:linear-gradient(140deg,#f4f2ed 0 16%,#9eafc0 17% 60%,#708da4)}
+.escape-screen.scene-mountain .scene-mountain-front{bottom:0;height:46%;background:linear-gradient(145deg,#94b6a9,#567e78)}
+.escape-screen.scene-mountain .scene-water,.escape-screen.scene-mountain .scene-shore{display:none}
+.escape-screen.scene-underwater .escape-landscape{background:linear-gradient(180deg,#b5e7e5 0%,#54b6c7 35%,#176d91 72%,#103b68 100%)}
+.escape-screen.scene-underwater .scene-sun{width:230px;height:230px;top:-90px;right:40%;opacity:.22;filter:blur(8px)}
+.escape-screen.scene-underwater .scene-cloud{background:rgba(219,255,249,.18);height:100%;width:14%;top:0;border-radius:0;filter:blur(15px);animation:underwater-rays 18s ease-in-out infinite alternate}
+.escape-screen.scene-underwater .scene-mountain-back{display:none}
+.escape-screen.scene-underwater .scene-mountain-front{bottom:0;height:24%;clip-path:none;border-radius:50% 50% 0 0;background:#d5c6a7}
+.escape-screen.scene-underwater .scene-water{inset:0;height:auto;clip-path:none;background:linear-gradient(180deg,rgba(85,204,207,.18),rgba(8,61,105,.3));opacity:1}
+.escape-screen.scene-underwater .scene-shore{display:none}
+.escape-screen.scene-underwater .scene-reef{opacity:1}
+.escape-screen.scene-underwater .scene-glow{opacity:1}
+.escape-screen.scene-sky .escape-landscape{background:linear-gradient(180deg,#9ba9db 0%,#d8c5e0 48%,#f4d9c8 100%)}
+.escape-screen.scene-sky .scene-mountain-back{bottom:9%;height:24%;clip-path:ellipse(48% 45% at 50% 100%);background:#a2b6bd}
+.escape-screen.scene-sky .scene-mountain-front{bottom:0;height:22%;clip-path:ellipse(28% 65% at 52% 100%);background:#83b5a4}
+.escape-screen.scene-sky .scene-water,.escape-screen.scene-sky .scene-shore{display:none}
+.escape-top,.escape-bottom{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:clamp(18px,4vw,42px);gap:16px}
+.escape-label,.escape-caption{font-size:.68rem;letter-spacing:.22em;font-weight:800;color:rgba(255,255,255,.88)}
+.escape-menu{position:relative}
+.escape-menu summary{list-style:none;cursor:pointer;padding:11px 16px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(20,34,54,.22);backdrop-filter:blur(12px);font-weight:700}
+.escape-menu summary::-webkit-details-marker{display:none}
+.escape-menu-panel{position:absolute;top:calc(100% + 10px);left:0;width:220px;padding:16px;border-radius:16px;background:rgba(18,29,48,.9);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.escape-menu-panel p{margin:0 0 10px}
+.escape-center{position:relative;z-index:2;text-align:center;padding:20px;max-width:760px;width:100%;margin:auto;animation:escape-fade 1.8s ease both}
+.escape-center h1{font:500 clamp(2.5rem,7vw,5.8rem) "Space Grotesk";letter-spacing:-.06em;margin:8px 0;color:#fff;text-shadow:0 3px 30px rgba(20,30,55,.22)}
+.escape-center p{font-size:clamp(.9rem,2vw,1.1rem);color:rgba(255,255,255,.9)}
+.escape-clock{font:500 clamp(2rem,5vw,3.2rem) "Space Grotesk";font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.18);margin-top:26px}
+.escape-center small{color:rgba(255,255,255,.8);letter-spacing:.1em;text-transform:uppercase}
+.escape-bottom{font-size:.78rem;color:rgba(255,255,255,.8)}
+@keyframes glow-pulse{from{opacity:.28;transform:translateY(0)}to{opacity:.75;transform:translateY(-14px)}}
+@keyframes underwater-rays{from{transform:translateX(-18px) skewX(-5deg)}to{transform:translateX(24px) skewX(5deg)}}
+@keyframes escape-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.mystery-feature{margin:14px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid rgba(190,130,255,.38);background:linear-gradient(120deg,rgba(139,92,246,.13),rgba(255,61,154,.08),rgba(34,211,238,.07));box-shadow:0 12px 35px rgba(90,60,150,.08)}
+.mystery-feature h2{margin:5px 0}
+.mystery-kicker{font-size:.68rem;letter-spacing:.17em;font-weight:800;color:var(--cyan)}
+.mystery-cta{border:1px solid rgba(190,130,255,.45)!important}
+.level-card{min-height:150px;padding:22px}
+.level-top strong{font-size:2rem;letter-spacing:-.04em}
+.level-track{height:8px}
+@media(max-width:800px){.break-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}.break-setup{grid-template-columns:1fr}.escape-bottom{font-size:.68rem}}
+@media(max-width:430px){.break-destinations{grid-template-columns:1fr 1fr}.destination-card{min-height:140px;padding:12px}.escape-label{font-size:.58rem}.escape-top,.escape-bottom{padding:14px}.escape-center{padding:12px}}
+@media(prefers-reduced-motion:reduce){.escape-screen *,.vacation-world *{animation:none!important;transition:none!important}}
