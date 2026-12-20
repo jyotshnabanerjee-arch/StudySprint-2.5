@@ -98,3 +98,8 @@ body.calm *{animation:none!important;transition:none!important}
 :root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{background:#fff;color:var(--text)}
 :root[data-theme=light] .ring span{background:#fff}
 :root[data-theme=light] .toast{background:#fff;color:#20243a}
+
+.search-launch{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:0 0 18px;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--mute);cursor:pointer}
+.search-launch span{flex:1}.search-launch kbd{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:.72rem}
+.search-dialog{min-width:min(560px,78vw)}.search-dialog input{width:100%;margin:12px 0}.search-result{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text)}
+@media(max-width:760px){.search-dialog{min-width:0}.search-launch kbd{display:none}}
