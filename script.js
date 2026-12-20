@@ -18,13 +18,13 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(
 const prettyDate=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 
 /* ---------- State ---------- */
-function defaults(){return{v:1,settings:{name:'',goal:60,sound:true,calm:false,onboarded:false},xp:0,coins:0,
+function defaults(){return{v:1,settings:{name:'',goal:60,sound:true,calm:false,onboarded:false},xp:0,sparks:0,
  streak:{count:0,last:'',best:0,freezes:0},totals:{min:0,cards:0,quests:0,teach:0,notes:0,sessions:0},
  best:{session:0,day:0,cardsDay:0,xpDay:0},log:{},sessions:[],timer:{state:'idle',start:0,acc:0,target:25,subject:'General'},
  notes:[],cards:[],teach:[],gaps:[],quests:{date:'',list:[]},events:[],ach:{},owned:{},equip:{theme:'default',skin:'🦊'},
  boost:0,mystery:{date:''},undo:null}}
 let S=load();
-function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);return deepMerge(defaults(),o)}}catch(e){console.error(e)}return defaults()}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o.sparks==null)o.sparks=Math.max(0,Number(o.coins)||0);const state=deepMerge(defaults(),o);state.sparks=Math.max(0,Number(state.sparks)||0);return state}}catch(e){console.error(e)}return defaults()}
 function deepMerge(base,o){for(const k in o){if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))deepMerge(base[k],o[k]);else base[k]=o[k]}return base}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage may be full or blocked.','err')}}
 const dayLog=(d=today())=>S.log[d]||(S.log[d]={min:0,cards:0,notes:0,teach:0,xp:0});
@@ -43,8 +43,8 @@ const xpFor=l=>60*(l-1)**2;
 const lvl=xp=>Math.floor(Math.sqrt(xp/60))+1;
 function addXP(n,c=0){
  if(S.boost>Date.now())n*=2;
- const before=lvl(S.xp);S.xp+=n;S.coins+=c;const L=dayLog();L.xp+=n;S.best.xpDay=Math.max(S.best.xpDay,L.xp);
- toast(`+${n} XP${c?` · +${c} 🪙`:''}`,'ok');
+ const before=lvl(S.xp);S.xp+=n;S.sparks+=c;const L=dayLog();L.xp+=n;S.best.xpDay=Math.max(S.best.xpDay,L.xp);
+ toast(`+${n} XP${c?` · +${c} ✦`:''}`,'ok');
  if(lvl(S.xp)>before){toast(`🎉 Level up! You are now level ${lvl(S.xp)}`,'ok');beep(880)}
  checkAch();save();
 }
@@ -69,7 +69,7 @@ const ACH=[
  ['s7','Unstoppable','Reach a 7-day streak','🚀',s=>s.streak.best>=7],
  ['l5','Level 5','Reach level 5','⭐',s=>lvl(s.xp)>=5],
  ['shop','Treat Yourself','Buy something in the shop','🛍️',s=>Object.keys(s.owned).length>=1]];
-function checkAch(){for(const [id,n,,i,f] of ACH){if(!S.ach[id]&&f(S)){S.ach[id]=today();S.coins+=20;toast(`🏆 Achievement: ${n} (+20 🪙)`,'ok');beep(990)}}}
+function checkAch(){for(const [id,n,,i,f] of ACH){if(!S.ach[id]&&f(S)){S.ach[id]=today();S.sparks+=20;toast(`🏆 Achievement: ${n} (+20 ✦)`,'ok');beep(990)}}}
 function companion(){
  const L=dayLog(),due=dueCards().length,sn=streakNow(),g=S.settings.goal;
  if(S.timer.state==='running')return "I'm watching the clock with you. Stay focused!";
@@ -101,7 +101,7 @@ function rollover(){
 }
 function questCard(q,full){
  const p=qProg(q),ok=p>=q.target;
- return `<div class="item ${q.claimed?'done':''}"><div class="row between"><b>${q.mystery?'🎁 ':''}${esc(q.title)}</b><span class="pill ${q.claimed?'ok':'pink'}">${q.claimed?'Claimed':`+${q.xp} XP · +${q.coins} 🪙`}</span></div>
+ return `<div class="item ${q.claimed?'done':''}"><div class="row between"><b>${q.mystery?'🎁 ':''}${esc(q.title)}</b><span class="pill ${q.claimed?'ok':'pink'}">${q.claimed?'Claimed':`+${q.xp} XP · +${q.coins} ✦`}</span></div>
  <small>${esc(q.desc)}</small>${bar(pct(p,q.target))}<small>Proof: ${Math.min(p,q.target)}/${q.target} ${qUnit[q.type]}</small>
  ${full?(q.type==='proof'&&!q.claimed?`<form data-form="proof" data-id="${q.id}" class="stack" style="margin-top:8px"><textarea name="proof" placeholder="What did you learn today? (30+ words)" aria-label="Written proof">${esc(q.proof)}</textarea><small>${words(q.proof)} words saved</small><button class="btn sm">Save proof</button></form>`:'')+
  `<div class="row" style="margin-top:8px"><button class="btn primary sm" data-act="claim" data-id="${q.id}" ${q.claimed||!ok?'disabled':''}>${q.claimed?'Claimed ✔':ok?'Claim reward':'Complete the proof first'}</button></div>`:''}</div>`;
@@ -166,9 +166,20 @@ function onboarding(){
 }
 
 /* ---------- Views ---------- */
-const VIEWS=[['dashboard','🏠','Dashboard'],['timer','⏱️','Focus'],['quests','🎯','Quests'],['notes','📝','Notes'],['cards','🃏','Cards'],['teach','🎤','Teach-Back'],['planner','📅','Planner'],['rewards','🏆','Rewards'],['wrapped','📊','Wrapped'],['settings','⚙️','Settings']];
+const VIEWS=[['dashboard','🏠','Dashboard'],['timer','⏱️','Focus'],['manual','✍️','Log session'],['quests','🎯','Quests'],['notes','📝','Notes'],['cards','🃏','Cards'],['teach','🎤','Teach-Back'],['planner','📅','Planner'],['rewards','🏆','Rewards'],['wrapped','📊','Wrapped'],['settings','⚙️','Settings']];
 const VIEW={};
 const head=(t,sub,right='')=>`<div class="head"><div><h1>${t}</h1><p class="mute">${sub}</p></div>${right}</div>`;
+VIEW.manual=function(){
+return head('Log a study session','Record learning completed away from the timer.')+
+'<div class="grid"><section class="card s7"><h2>Manual session log</h2><form data-form="manual" class="stack">'+
+'<label>Subject<input name="subject" required maxlength="40" value="General"></label>'+
+'<label>Topic<input name="topic" maxlength="80" placeholder="e.g. Cell division"></label>'+
+'<label>Duration (minutes)<input name="mins" type="number" min="1" max="1440" step="1" required></label>'+
+'<label>Session type<select name="kind"><option>Practice</option><option>Revision</option><option>Mistake review</option><option>Planning</option><option>Blurt page</option></select></label>'+
+'<label>What did you complete?<textarea name="outcome" required minlength="3" maxlength="500"></textarea></label>'+
+'<label>Reflection (optional)<textarea name="reflection" maxlength="500"></textarea></label><button class="btn primary">Save session</button></form></section>'+
+'<section class="card s5"><h2>Recent sessions</h2><div class="stack">'+S.sessions.slice(0,8).map(s=>'<div class="item"><b>'+esc(s.subject)+'</b> · '+Math.max(0,s.mins)+' min <small>'+esc(s.topic||'')+'</small><p>'+esc(s.outcome||'')+'</p></div>').join('')+'</div></section></div>';
+};
 const cmpEv=(a,b)=>(a.date+(a.time||'99'))<(b.date+(b.time||'99'))?-1:1;
 
 VIEW.dashboard=()=>{
@@ -182,7 +193,7 @@ VIEW.dashboard=()=>{
  <section class="card s4 row" style="justify-content:space-around"><div class="ring" style="--p:${p}"><span>L${lv}</span></div><div><div class="big">${S.xp}</div><small>XP · ${xpFor(lv+1)-S.xp} to next level</small></div></section>
  <section class="card s4"><h2>Today's goal</h2><div class="big">${L.min}<small>/${S.settings.goal} min</small></div>${bar(pct(L.min,S.settings.goal))}</section>
  <section class="card s4"><h2>🔥 Streak</h2><div class="big">${streakNow()} <small>days</small></div><small>Best ${S.streak.best} · 🧊 ${S.streak.freezes} freezes</small></section>
- <section class="card s4"><h2>🪙 Coins</h2><div class="big">${S.coins}</div><a href="#rewards">Visit the shop →</a></section>
+ <section class="card s4"><h2>✦ Coins</h2><div class="big">${S.sparks}</div><a href="#rewards">Visit the shop →</a></section>
  <section class="card s7"><div class="row between"><h2>Today's quests</h2><a href="#quests">All quests →</a></div><div class="stack">${S.quests.list.slice(0,3).map(q=>questCard(q,false)).join('')}</div></section>
  <section class="card s5"><h2>Upcoming</h2>${exam?`<p class="pill pink">${exam.title} in ${diff(today(),exam.date)} days</p>`:''}${up.length?`<div class="stack" style="margin-top:8px">${up.map(e=>`<div class="item row between"><span>${e.type==='exam'?'🎓':'✅'} ${esc(e.title)}</span><small>${prettyDate(e.date)}</small></div>`).join('')}</div>`:empty('Nothing planned. <a href="#planner">Add an event</a>')}</section>
  <section class="card s6"><h2>🎁 Mystery challenge</h2>${m?`<p><b>${esc(m.title)}</b> — ${esc(m.desc)}</p>${bar(pct(qProg(m),m.target))}<a href="#quests">Claim in Quests →</a>`:`<p class="mute">A random bonus challenge with a bigger reward. One per day.</p><button class="btn cyan" data-act="mystery">Reveal today's challenge</button>`}</section>
@@ -261,7 +272,7 @@ VIEW.planner=()=>{
 };
 
 const SHOP=[['freeze','🧊','Streak Freeze','Saves your streak if you miss one day',60,'item'],['boost','⚡','2× XP (1 hour)','Double XP for 60 minutes',40,'item'],['th_sunset','🌅','Sunset theme','Pink-orange accents',120,'theme','sunset'],['th_ocean','🌊','Ocean theme','Cyan-violet accents',120,'theme','ocean'],['sk_cat','🐱','Cat companion','Swap your companion',80,'skin','🐱'],['sk_robot','🤖','Robo companion','Swap your companion',150,'skin','🤖'],['sk_dragon','🐲','Dragon companion','Swap your companion',300,'skin','🐲']];
-VIEW.rewards=()=>`${head('Rewards','Spend coins earned from real study.',`<span class="pill">🪙 ${S.coins} coins</span>`)}<h2>Shop</h2><div class="shop">${SHOP.map(([id,ic,n,d,c,k,v])=>{const own=S.owned[id];const eq=k==='theme'?S.equip.theme===v:k==='skin'?S.equip.skin===v:false;return `<div class="card"><div style="font-size:2rem">${ic}</div><b>${n}</b><p class="mute">${d}</p>${k==='item'?`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.coins<c?'disabled':''}>Buy · ${c} 🪙</button>`:own?`<button class="btn sm ${eq?'':'cyan'}" data-act="equip" data-id="${id}" ${eq?'disabled':''}>${eq?'Equipped':'Equip'}</button>`:`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.coins<c?'disabled':''}>Buy · ${c} 🪙</button>`}</div>`}).join('')}</div>
+VIEW.rewards=()=>`${head('Rewards','Spend coins earned from real study.',`<span class="pill">✦ ${S.sparks} coins</span>`)}<h2>Shop</h2><div class="shop">${SHOP.map(([id,ic,n,d,c,k,v])=>{const own=S.owned[id];const eq=k==='theme'?S.equip.theme===v:k==='skin'?S.equip.skin===v:false;return `<div class="card"><div style="font-size:2rem">${ic}</div><b>${n}</b><p class="mute">${d}</p>${k==='item'?`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`:own?`<button class="btn sm ${eq?'':'cyan'}" data-act="equip" data-id="${id}" ${eq?'disabled':''}>${eq?'Equipped':'Equip'}</button>`:`<button class="btn primary sm" data-act="buy" data-id="${id}" ${S.sparks<c?'disabled':''}>Buy · ${c} ✦</button>`}</div>`}).join('')}</div>
  <h2 style="margin-top:24px">Achievement wall (${Object.keys(S.ach).length}/${ACH.length})</h2><div class="shop">${ACH.map(([id,n,d,i])=>`<div class="card ${S.ach[id]?'':'locked'}"><div style="font-size:2rem">${i}</div><b>${n}</b><p class="mute">${d}</p><small>${S.ach[id]?'Unlocked '+prettyDate(S.ach[id]):'Locked'}</small></div>`).join('')}</div>`;
 
 function weekData(){return Array.from({length:7},(_,i)=>{const d=addDays(today(),i-6);return{d,L:S.log[d]||{min:0,cards:0,notes:0,teach:0,xp:0}}})}
@@ -277,7 +288,7 @@ VIEW.wrapped=()=>{
 };
 function wrapText(){const w=weekData(),s=k=>w.reduce((a,x)=>a+x.L[k],0);return `StudySprint Wrapped: ${s('min')} min studied, ${s('cards')} cards reviewed, ${s('notes')} notes, ${s('teach')} Teach-Backs, ${s('xp')} XP. Level ${lvl(S.xp)}, ${streakNow()}-day streak.`}
 
-VIEW.settings=()=>head('Settings','Everything is stored in this browser only.')+`<div class="grid"><section class="card s6"><h2>Profile &amp; preferences</h2><form data-form="settings" class="stack"><label>Name<input name="name" maxlength="30" value="${esc(S.settings.name)}"></label><label>Daily goal (minutes)<input name="goal" type="number" min="10" max="600" required value="${S.settings.goal}"></label>
+VIEW.settings=()=>head('Settings','Everything is stored in this browser only.')+`<div class="grid"><section class="card s6"><h2>Profile &amp; preferences</h2><form data-form="settings" class="stack"><label>Appearance<select name="theme"><option value="dark" '+((S.settings.theme||'dark')==='dark'?'selected':'')+'>Dark</option><option value="light" '+(S.settings.theme==='light'?'selected':'')+'>Light</option></select></label><label>Name<input name="name" maxlength="30" value="${esc(S.settings.name)}"></label><label>Daily goal (minutes)<input name="goal" type="number" min="10" max="600" required value="${S.settings.goal}"></label>
  <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="sound" style="width:auto" ${S.settings.sound?'checked':''}> Sound effects</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="calm" style="width:auto" ${S.settings.calm?'checked':''}> Reduce animations</label><button class="btn primary">Save settings</button></form></section>
  <section class="card s6"><h2>Your data</h2><div class="stack"><button class="btn" data-act="export">⬇ Export backup (JSON)</button><label>Import backup<input type="file" id="imp" accept="application/json"></label><button class="btn danger" data-act="wipe">Delete all data</button></div>
  <div class="proto" style="margin-top:12px"><b>Prototype limits:</b> no login, cloud sync or cross-device progress; peer verification is simulated and sharing is private. These need a backend.</div></section></div>`;
@@ -316,8 +327,8 @@ const ACT={
  evdone(el){const e=byId(S.events,el.dataset.id);e.done=el.checked;save();render()},
  async evdel(el){if(await confirmDlg('Delete this event?','Delete')){S.events=S.events.filter(e=>e.id!==el.dataset.id);save();render()}},
  adapt(){const over=S.events.filter(e=>e.type==='task'&&!e.done&&e.date<today()).sort(cmpEv);over.forEach((e,i)=>e.date=addDays(today(),Math.min(i,3)));save();toast(`Rescheduled ${over.length} tasks across the next few days.`,'ok');render()},
- buy(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(!it||S.coins<it[4]){toast('Not enough coins.','err');return}
-  S.coins-=it[4];if(it[0]==='freeze')S.streak.freezes++;else if(it[0]==='boost')S.boost=Math.max(S.boost,Date.now())+36e5;else S.owned[it[0]]=true;
+ buy(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(!it||S.sparks<it[4]){toast('Not enough coins.','err');return}
+  S.sparks-=it[4];if(it[0]==='freeze')S.streak.freezes++;else if(it[0]==='boost')S.boost=Math.max(S.boost,Date.now())+36e5;else S.owned[it[0]]=true;
   if(it[5]==='item')S.owned[it[0]+'_used']=true;checkAch();save();toast(`Purchased ${it[2]}!`,'ok');beep(700);render()},
  equip(el){const it=SHOP.find(s=>s[0]===el.dataset.id);if(it[5]==='theme')S.equip.theme=it[6];else S.equip.skin=it[6];applyTheme();save();render()},
  copywrap(){navigator.clipboard?.writeText(wrapText()).then(()=>toast('Summary copied.','ok'),()=>toast('Copy failed.','err'))},
@@ -338,18 +349,23 @@ const FORMS={
   const conf=+f.get('conf');if(!(conf>=1&&conf<=5)){toast('Confidence must be 1–5.','err');return}
   const gl=f.get('gaps').split('\n').map(x=>x.trim()).filter(Boolean);gl.forEach(g=>S.gaps.push({id:uid(),text:g,topic,done:false}));
   S.teach.unshift({id:uid(),topic,text,words:w,conf,date:today(),sim:null});const L=dayLog();L.teach++;S.totals.teach++;touchStreak();addXP(25+(gl.length?5:0),5);if(gl.length)toast(`${gl.length} gap(s) added to your gap list.`);render()},
+ manual(f){const subject=f.get('subject').trim(),topic=f.get('topic').trim(),mins=Number(f.get('mins')),outcome=f.get('outcome').trim(),reflection=f.get('reflection').trim(),kind=f.get('kind');
+if(!subject||!Number.isInteger(mins)||mins<1||mins>1440||outcome.length<3){toast('Enter a subject, a whole duration from 1–1440 minutes, and an outcome.','err');return}
+const L=dayLog();L.min=Math.max(0,L.min)+mins;S.totals.min=Math.max(0,S.totals.min)+mins;S.totals.sessions=Math.max(0,S.totals.sessions)+1;
+S.sessions.unshift({id:uid(),date:today(),mins,subject,topic,kind,outcome,reflection,at:Date.now(),completed:true,manual:true});
+S.best.session=Math.max(S.best.session,mins);S.best.day=Math.max(S.best.day,L.min);touchStreak();addXP(Math.max(1,mins*2),Math.floor(mins/5));save();toast('Manual session saved.','ok');render()},
  event(f){const t=f.get('title').trim(),d=f.get('date');if(!t||!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('Title and a valid date are required.','err');return}
   S.events.push({id:uid(),title:t,date:d,time:f.get('time')||'',type:f.get('type')==='exam'?'exam':'task',subject:f.get('subject').trim()||'General',done:false});save();toast('Event added.','ok');render()},
- settings(f){const g=+f.get('goal');if(!(g>=10&&g<=600)){toast('Goal must be 10–600 minutes.','err');return}Object.assign(S.settings,{name:f.get('name').trim(),goal:g,sound:!!f.get('sound'),calm:!!f.get('calm')});applyTheme();save();toast('Settings saved.','ok');render()}
+ settings(f){const g=+f.get('goal');if(!(g>=10&&g<=600)){toast('Goal must be 10–600 minutes.','err');return}Object.assign(S.settings,{name:f.get('name').trim(),goal:g,theme:f.get('theme')==='light'?'light':'dark',sound:!!f.get('sound'),calm:!!f.get('calm')});applyTheme();save();toast('Settings saved.','ok');render()}
 };
 
 /* ---------- Router / events ---------- */
-function applyTheme(){document.documentElement.dataset.theme=S.equip.theme;document.body.classList.toggle('calm',!!S.settings.calm)}
+function applyTheme(){document.documentElement.dataset.theme=S.settings.theme||S.equip.theme;document.body.classList.toggle('calm',!!S.settings.calm)}
 function render(){
  const v=VIEW[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
  try{$('#main').innerHTML=VIEW[v]()}catch(e){console.error(e);$('#main').innerHTML=`<div class="card"><h2>Something went wrong</h2><p class="mute">This view failed to load. Your data is safe.</p></div>`}
  $('#nav').innerHTML=VIEWS.map(([id,i,n])=>`<a href="#${id}" class="${id===v?'on':''}" ${id===v?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${n}</a>`).join('');
- $('#sideFoot').innerHTML=`${S.equip.skin} Level ${lvl(S.xp)} · 🪙 ${S.coins}<br>🔥 ${streakNow()}-day streak`;
+ $('#sideFoot').innerHTML=`${S.equip.skin} Level ${lvl(S.xp)} · ✦ ${S.sparks}<br>🔥 ${streakNow()}-day streak`;
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='INPUT')return;const f=ACT[el.dataset.act];if(f)f(el,e)});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset?.act==='evdone')ACT.evdone(el);if(el.id==='imp'&&el.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!Array.isArray(o.notes))throw 0;S=deepMerge(defaults(),o);save();applyTheme();render();toast('Backup imported.','ok')}catch{toast('That file is not a valid StudySprint backup.','err')}};r.readAsText(el.files[0])}});
