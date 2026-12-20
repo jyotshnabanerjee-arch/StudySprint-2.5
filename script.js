@@ -403,7 +403,7 @@ function showSearch(){
 }
 
 /* ---------- Router / events ---------- */
-function applyTheme(){document.documentElement.dataset.theme=S.settings.theme||S.equip.theme;document.body.classList.toggle('calm',!!S.settings.calm)}
+function applyTheme(){const theme=S.settings.theme==='light'?'light':'dark';document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.body.classList.toggle('calm',!!S.settings.calm);const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='light'?'#f4f5fb':'#0d0f17'}
 function render(){
  const v=VIEW[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
  try{$('#main').innerHTML=VIEW[v]()}catch(e){console.error(e);$('#main').innerHTML=`<div class="card"><h2>Something went wrong</h2><p class="mute">This view failed to load. Your data is safe.</p></div>`}
