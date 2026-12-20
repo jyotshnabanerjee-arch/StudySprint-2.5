@@ -166,7 +166,7 @@ function onboarding(){
 }
 
 /* ---------- Views ---------- */
-const VIEWS=[['dashboard','🏠','Dashboard'],['timer','⏱️','Focus'],['manual','✍️','Log session'],['quests','🎯','Quests'],['notes','📝','Notes'],['cards','🃏','Cards'],['teach','🎤','Teach-Back'],['planner','📅','Planner'],['rewards','🏆','Rewards'],['wrapped','📊','Wrapped'],['settings','⚙️','Settings']];
+const VIEWS=[['dashboard','⌂','Home'],['planner','▦','Planner'],['studyhub','✦','Study'],['challengehub','⚑','Challenges'],['achievements','★','Achievements']];
 const VIEW={};
 const head=(t,sub,right='')=>`<div class="head"><div><h1>${t}</h1><p class="mute">${sub}</p></div>${right}</div>`;
 VIEW.manual=function(){
@@ -305,7 +305,7 @@ const ACT={
  mystery(){if(S.mystery.date===today()){toast('You already revealed today\'s mystery challenge.');return}
   const [type,title,desc,target,xp,coins]=MYST[Math.floor(Math.random()*MYST.length)];S.quests.list.push(mkQ(type,title,desc,target,xp,coins,{mystery:true}));S.mystery={date:today()};save();toast('🎁 Mystery challenge added to Quests!','ok');render()},
  async resetday(){if(await confirmDlg('Start today\'s quests over? Your XP, coins, streaks, notes, cards and achievements are kept. You can undo this.','Reset day')){S.undo={at:Date.now(),quests:clone(S.quests),mystery:clone(S.mystery)};S.quests={date:today(),list:genQuests()};S.mystery={date:''};save();toast('Day reset. Use Undo if that was a mistake.');render()}},
- undo(){if(!S.undo)return;S.quests=S.undo.quests;S.mystery=S.undo.mystery;S.undo=null;save();toast('Reset undone.','ok');render()},
+ undo(){if(!S.undo||Date.now()-S.undo.at>10000){S.undo=null;toast('Undo window has expired.','err');return}S.quests=S.undo.quests;S.mystery=S.undo.mystery;if(S.undo.log)S.log[today()]=S.undo.log;else delete S.log[today()];S.undo=null;save();toast('Reset undone.','ok');render()},
  recall(el){const n=byId(S.notes,el.dataset.id),c=clozes(n.body);openDlg(`<form method="dialog"><h2>🧠 Recall: ${esc(n.title)}</h2><p class="mute">Fill the blank in your head, then reveal.</p>${c.map(x=>`<details><summary>${esc(x.q)}</summary><p><b>${esc(x.a)}</b></p></details>`).join('')||empty('Note is too short to quiz. Add more sentences.')}<button class="btn" style="margin-top:12px">Close</button></form>`)},
  n2c(el){const n=byId(S.notes,el.dataset.id);let k=0;clozes(n.body).forEach(x=>{if(!S.cards.some(c=>c.front===x.q)){S.cards.push({id:uid(),front:x.q,back:x.a+' — '+x.full,subject:n.subject,box:0,due:today(),reps:0});k++}});save();toast(k?`Created ${k} flashcards.`:'No new flashcards to create.',k?'ok':'');render()},
  nedit(el){const n=byId(S.notes,el.dataset.id),f=$('[data-form=note]');f.id.value=n.id;f.title.value=n.title;f.subject.value=n.subject;f.body.value=n.body;$('#nf-title').textContent='Edit note';f.title.focus()},
@@ -359,11 +359,47 @@ S.best.session=Math.max(S.best.session,mins);S.best.day=Math.max(S.best.day,L.mi
  settings(f){const g=+f.get('goal');if(!(g>=10&&g<=600)){toast('Goal must be 10–600 minutes.','err');return}Object.assign(S.settings,{name:f.get('name').trim(),goal:g,theme:f.get('theme')==='light'?'light':'dark',sound:!!f.get('sound'),calm:!!f.get('calm')});applyTheme();save();toast('Settings saved.','ok');render()}
 };
 
+
+/* ---------- StudySprint navigation, search and analytics upgrade ---------- */
+VIEW.studyhub=()=>head('Study workspace','Choose how you want to learn.')+`<div class="grid">
+<section class="card s4"><h2>Focus timer</h2><p class="mute">Pomodoro, flowtime and free stopwatch.</p><a class="btn primary" href="#timer">Open timer →</a></section>
+<section class="card s4"><h2>Manual log</h2><p class="mute">Record study completed away from the timer.</p><a class="btn" href="#manual">Log a session →</a></section>
+<section class="card s4"><h2>Notes</h2><p class="mute">Capture knowledge and create recall prompts.</p><a class="btn" href="#notes">Open notes →</a></section>
+<section class="card s4"><h2>Flashcards</h2><p class="mute">Review due cards with spaced repetition.</p><a class="btn" href="#cards">Review cards →</a></section>
+<section class="card s4"><h2>Teach-Back</h2><p class="mute">Explain topics from memory and find gaps.</p><a class="btn" href="#teach">Teach a topic →</a></section>
+<section class="card s4"><h2>Learning gaps</h2><p class="mute">Revisit concepts that need another pass.</p><a class="btn" href="#teach">View gaps →</a></section></div>`;
+VIEW.challengehub=()=>head('Challenges','Build momentum through meaningful learning.')+`<div class="grid">
+<section class="card s6"><h2>Daily quests</h2><p>Proof-based challenges with XP and Sparks.</p><a class="btn primary" href="#quests">Open quests →</a></section>
+<section class="card s6"><h2>Mystery challenge</h2><p>Reveal a surprise learning task each day.</p><a class="btn" href="#quests">Reveal challenge →</a></section>
+<section class="card s6"><h2>Difficulty levels</h2><p>Starter, Momentum, Mastery and Elite challenge tiers.</p><div class="row wrap"><span class="pill">Starter · 1×</span><span class="pill">Momentum · 1.5×</span><span class="pill">Mastery · 2×</span><span class="pill">Elite · 3×</span></div></section>
+<section class="card s6"><h2>Teach-back challenge</h2><p>Test whether you can explain a topic clearly without notes.</p><a class="btn" href="#teach">Start Teach-Back →</a></section></div>`;
+VIEW.achievements=()=>head('Achievements & Wall of Fame','Your milestones, records and rewards.')+`<div class="grid">
+<section class="card s6"><h2>Wall of Fame</h2><p>Achievements earned through real activity.</p><a class="btn primary" href="#rewards">View badges & rewards →</a></section>
+<section class="card s6"><h2>Personal records</h2><div class="row wrap"><div><div class="big">${S.best.session}</div><small>Longest session · min</small></div><div><div class="big">${S.best.day}</div><small>Best day · min</small></div><div><div class="big">${S.streak.best}</div><small>Longest streak</small></div></div></section>
+<section class="card s12"><h2>Study Wrapped</h2><p>See your activity patterns and weekly progress.</p><a class="btn" href="#wrapped">Open analytics →</a></section></div>`;
+function globalSearch(){
+ const old=$('#globalSearch');if(old)return;
+ const el=document.createElement('button');el.id='globalSearch';el.className='search-launch';el.type='button';el.innerHTML='⌕ <span>Search notes, subjects, tasks…</span><kbd>Ctrl K</kbd>';el.onclick=showSearch;
+ $('#main').prepend(el);
+}
+function showSearch(){
+ const items=[];
+ S.notes.forEach(n=>items.push({title:n.title,sub:'Note · '+n.subject,href:'#notes',terms:n.title+' '+n.subject+' '+n.body}));
+ S.cards.forEach(c=>items.push({title:c.front,sub:'Flashcard · '+c.subject,href:'#cards',terms:c.front+' '+c.back+' '+c.subject}));
+ S.events.forEach(e=>items.push({title:e.title,sub:'Planner · '+e.date,href:'#planner',terms:e.title+' '+e.subject}));
+ [['Home','Dashboard','#dashboard'],['Planner','Calendar and exams','#planner'],['Focus timer','Timed study','#timer'],['Manual session log','Record study without timer','#manual'],['Notes','Your notes','#notes'],['Flashcards','Spaced repetition','#cards'],['Teach-Back','Explain from memory','#teach'],['Daily quests','Proof-based challenges','#quests'],['Rewards and Wall of Fame','Achievements and Sparks','#rewards'],['Study Wrapped','Analytics','#wrapped'],['Settings','Preferences and data','#settings']].forEach(x=>items.push({title:x[0],sub:x[1],href:x[2],terms:x.join(' ')}));
+ openDlg('<div class="search-dialog"><h2>Quick search</h2><input id="globalQuery" type="search" placeholder="Search everything…" autofocus><div id="globalResults" class="stack"></div><p class="mute">Press Esc to close · Ctrl K to open</p></div>');
+ const inp=$('#globalQuery'),out=$('#globalResults');
+ const draw=()=>{const q=inp.value.trim().toLowerCase();const found=items.filter(x=>!q||(x.terms||'').toLowerCase().includes(q)).slice(0,12);out.innerHTML=found.map(x=>'<a class="item search-result" href="'+x.href+'"><b>'+esc(x.title)+'</b><small>'+esc(x.sub)+'</small></a>').join('')||empty('No matching results.')};
+ inp.addEventListener('input',draw);draw();setTimeout(()=>inp.focus(),30);
+}
+
 /* ---------- Router / events ---------- */
 function applyTheme(){document.documentElement.dataset.theme=S.settings.theme||S.equip.theme;document.body.classList.toggle('calm',!!S.settings.calm)}
 function render(){
  const v=VIEW[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
  try{$('#main').innerHTML=VIEW[v]()}catch(e){console.error(e);$('#main').innerHTML=`<div class="card"><h2>Something went wrong</h2><p class="mute">This view failed to load. Your data is safe.</p></div>`}
+ globalSearch();
  const themeSelect=$('[name=theme]');if(themeSelect)themeSelect.value=S.settings.theme||'dark';
  $('#nav').innerHTML=VIEWS.map(([id,i,n])=>`<a href="#${id}" class="${id===v?'on':''}" ${id===v?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${n}</a>`).join('');
  $('#sideFoot').innerHTML=`${S.equip.skin} Level ${lvl(S.xp)} · ✦ ${S.sparks}<br>🔥 ${streakNow()}-day streak`;
@@ -373,6 +409,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.dataset?.act==='e
 document.addEventListener('input',e=>{if(e.target.id==='nsearch'){const q=e.target.value.toLowerCase();$$('.note').forEach(n=>n.hidden=!n.dataset.t.includes(q))}});
 document.addEventListener('submit',e=>{const f=e.target.dataset?.form;if(!f)return;e.preventDefault();FORMS[f]?.(new FormData(e.target),e.target)});
 window.addEventListener('hashchange',()=>{render();$('#main').focus()});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();showSearch()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
 window.addEventListener('storage',e=>{if(e.key===KEY){S=load();render()}});
 
