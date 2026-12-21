@@ -18,13 +18,13 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(
 const prettyDate=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 
 /* ---------- State ---------- */
-function defaults(){return{v:1,settings:{name:'',goal:60,sound:true,calm:false,onboarded:false},xp:0,sparks:0,
+function defaults(){return{v:1,settings:{name:'',goal:60,theme:'light',sound:true,calm:false,onboarded:false},xp:0,sparks:0,
  streak:{count:0,last:'',best:0,freezes:0},totals:{min:0,cards:0,quests:0,teach:0,notes:0,sessions:0},
  best:{session:0,day:0,cardsDay:0,xpDay:0},log:{},sessions:[],timer:{state:'idle',start:0,acc:0,target:25,subject:'General'},
  notes:[],cards:[],teach:[],gaps:[],quests:{date:'',list:[]},events:[],ach:{},owned:{},equip:{theme:'default',skin:'◇'},
  boost:0,mystery:{date:''},undo:null,breakWorlds:['beach'],breakDecor:[],breakActive:'beach',breakSelected:'beach',breakSession:null,levelClaims:[]}}
 let S=load();
-function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o.sparks==null || (Number(o.sparks)===0 && Number(o.coins)>0))o.sparks=Math.max(0,Number(o.coins)||0);const state=deepMerge(defaults(),o);state.sparks=Math.max(0,Number(state.sparks)||0);return state}}catch(e){console.error(e)}return defaults()}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o.sparks==null || (Number(o.sparks)===0 && Number(o.coins)>0))o.sparks=Math.max(0,Number(o.coins)||0);const state=deepMerge(defaults(),o);state.settings.theme=state.settings.theme||'light';state.sparks=Math.max(0,Number(state.sparks)||0);return state}}catch(e){console.error(e)}return defaults()}
 function deepMerge(base,o){for(const k in o){if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&base[k]&&typeof base[k]==='object'&&!Array.isArray(base[k]))deepMerge(base[k],o[k]);else base[k]=o[k]}return base}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save — browser storage may be full or blocked.','err')}}
 const dayLog=(d=today())=>S.log[d]||(S.log[d]={min:0,cards:0,notes:0,teach:0,xp:0});
